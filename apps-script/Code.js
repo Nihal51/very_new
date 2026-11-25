@@ -1024,7 +1024,9 @@ function telegramDue_(m) {
   var keys = Object.keys(payouts);
   if (!confirms && !keys.length) return false;
   var now = nowDate_().getTime();
-  var fresh = confirms || keys.some(function (k) { return now - (payouts[k].at || 0) < 2 * 86400000; });
+  // A driver waiting for Confirmed ✓ sees the customer's details only after it: read the taps every minute.
+  if (confirms) return true;
+  var fresh = keys.some(function (k) { return now - (payouts[k].at || 0) < 2 * 86400000; });
   return fresh ? m % 2 === 0 : m % 30 === 0;
 }
 
@@ -1053,7 +1055,19 @@ function tick() {
   }
   if (!used || used.h !== hour) used = { h: hour, ms: 0 };
   var minute = Math.floor((startMs % 3600000) / 60000);
-  if (!tickAllowed_(used.ms, minute)) return;
+  if (!tickAllowed_(used.ms, minute)) {
+    // Over this hour's share: only the office's Confirmed ✓ / Give to someone else taps, if any are waiting
+    // (one Telegram call), so a driver never waits minutes for the customer's details.
+    if (Object.keys(confirmsPending_()).length) {
+      try {
+        runSteps_([telegramCallbacks_], 2000);
+      } finally {
+        used.ms += Date.now() - startMs;
+        props.setProperty('tickTime', JSON.stringify(used));
+      }
+    }
+    return;
+  }
   try {
     tickWork_();
   } finally {

@@ -3228,7 +3228,9 @@ describe('web calls: within Google’s daily UrlFetch quota', () => {
     assert.ok(env.expo.receiptCalls.length >= 1, 'the alerts’ receipts were read');
     assert.equal(get(env, 'drivers/d1').lastAlert.ok, true, 'and each driver’s last alert noted');
     assert.ok(calls.every((n) => n <= 14), JSON.stringify(calls)); // the first minute does the tap's and the offer's work
-    assert.ok(calls.reduce((a, b) => a + b, 0) <= 90, JSON.stringify(calls));
+    // ≤ 96 in 10 minutes (Telegram read every minute while a Confirmed ✓ waits): a whole day like this
+    // would be ~13,800 calls, under the 14,000 slow mode and Google's 20,000.
+    assert.ok(calls.reduce((a, b) => a + b, 0) <= 96, JSON.stringify(calls));
     assert.ok(env.pushes.some((p) => p.data && p.data.offerId === 'o1'), 'the offer still reaches the drivers');
     assert.ok(get(env, 'bookings/c1').clock.startAt, 'the driver’s Arrived tap still reaches the booking (the meter)');
   });
@@ -3273,18 +3275,32 @@ describe('web calls: within Google’s daily UrlFetch quota', () => {
     assert.equal(offerLooks(), n + 1);
   });
 
-  test('a waiting confirmation polls Telegram every 2 minutes, and stops after 24 hours (an old take is dropped)', () => {
+  test('a waiting confirmation polls Telegram every minute (the driver waits for it), and stops after 24 hours (an old take is dropped)', () => {
     env.props.set('confirmsPending', JSON.stringify({ c1: { key: 'd1@1', driverId: 'd1', name: 'Raju Sahu', phone: RAJU.phone, ref: 'DB-1040', at: Date.now() - 60_000, reminded: false } }));
     const polls = () => env.tg.calls.filter((c) => c.method === 'getUpdates').length;
     tickAt(1);
-    assert.equal(polls(), 0, 'odd minute: no poll');
+    assert.equal(polls(), 1, 'odd minutes too');
     tickAt(2);
-    assert.equal(polls(), 1);
+    assert.equal(polls(), 2);
     env.props.set('confirmsPending', JSON.stringify({ c1: { key: 'd1@1', driverId: 'd1', name: 'Raju Sahu', phone: RAJU.phone, ref: 'DB-1040', at: Date.now() - 25 * 3600_000, reminded: true } }));
     tickAt(4);
     tickAt(6);
-    assert.equal(polls(), 1, 'expired: no more polling');
+    assert.equal(polls(), 2, 'expired: dropped without another read, and no more polling');
     assert.deepEqual(JSON.parse(env.props.get('confirmsPending')), {});
+  });
+
+  test('a tick over its hour share still reads a waiting Confirmed ✓ (only that), and nothing else', () => {
+    env.props.set('confirmsPending', JSON.stringify({ c1: { key: 'd1@1', driverId: 'd1', name: 'Raju Sahu', phone: RAJU.phone, ref: 'DB-1040', at: Date.now() - 60_000, reminded: false } }));
+    env.props.set('tickTime', JSON.stringify({ h: String(Math.floor(Date.now() / 3600000)), ms: 10_000_000 }));
+    const polls = () => env.tg.calls.filter((c) => c.method === 'getUpdates').length;
+    const n0 = env.http.n;
+    tickAt(3);
+    assert.equal(polls(), 1, 'the office’s taps are read');
+    assert.ok(env.http.n - n0 <= 2, String(env.http.n - n0));
+    env.props.set('confirmsPending', '{}');
+    const n1 = env.http.n;
+    tickAt(5);
+    assert.equal(env.http.n - n1, 0, 'nothing waiting: an over-share tick does nothing');
   });
 
   test('payouts waiting more than 2 days: Telegram is asked every 30 minutes, not every 2', () => {
