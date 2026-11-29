@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 import { CalendarIcon } from '@/components/icons';
 import type { ReturnTrains } from '@/components/useReturnTrains';
@@ -52,6 +52,9 @@ export function TripEstimate({
   className?: string;
 }) {
   const oneWay = view.kind === 'one-way';
+  // Phones: the explanation folds behind "Read more" so the form stays close; wider screens always show it.
+  const [howOpen, setHowOpen] = useState(false);
+  const howId = useId();
   const dayRate = `${priceText.outstationSpan} a day, by distance`;
   // This trip's day price (nearer places cost less a day).
   const dayText = (({ from, to }) => rupeeRange(from, to))(dayRateFor(tripRules, view.plan?.km || view.km));
@@ -147,6 +150,7 @@ export function TripEstimate({
       {body}
       <div className="bg-bg-subtle text-fg-muted mt-3 rounded-lg p-3 text-[0.8125rem] leading-relaxed">
         <p className="text-fg font-semibold">How the time is counted, in simple words</p>
+        <div id={howId} className={cn(howOpen ? 'block' : 'hidden', 'md:block')}>
         {oneWay ? (
           <ul className="mt-1 list-disc pl-5">
             <li>
@@ -191,6 +195,16 @@ export function TripEstimate({
             </li>
           </ul>
         )}
+        </div>
+        <button
+          type="button"
+          aria-expanded={howOpen}
+          aria-controls={howId}
+          onClick={() => setHowOpen((o) => !o)}
+          className="text-accent-text mt-1 font-semibold underline underline-offset-4 md:hidden"
+        >
+          {howOpen ? 'Show less' : 'Read more'}
+        </button>
       </div>
       <p className="text-fg-subtle mt-3 text-xs leading-relaxed">
         An estimate
