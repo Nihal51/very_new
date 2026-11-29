@@ -52,14 +52,15 @@ export function TripEstimate({
   className?: string;
 }) {
   const oneWay = view.kind === 'one-way';
-  // Phones: the explanation folds behind "Read more" so the form stays close; wider screens always show it.
-  const [howOpen, setHowOpen] = useState(false);
-  const howId = useId();
+  // The card shows the price first; the breakdown and the rules open on "See full details" (a short page to book).
+  const [more, setMore] = useState(false);
+  const moreId = useId();
   const dayRate = `${priceText.outstationSpan} a day, by distance`;
   // This trip's day price (nearer places cost less a day).
   const dayText = (({ from, to }) => rupeeRange(from, to))(dayRateFor(tripRules, view.plan?.km || view.km));
 
   let body: ReactNode;
+  let details: ReactNode = null;
   if (!city) {
     body = <p className="text-fg-muted">Choose your city above to see the estimate.</p>;
   } else if (elsewhere) {
@@ -97,6 +98,17 @@ export function TripEstimate({
           {view.place ? ' by road (estimated from the map — the team confirms)' : ''} one way ·{' '}
           {view.est.time ? `the driver is away about ${view.est.time.hours} h` : tripDays(view)}
         </p>
+        {view.plan.local && (
+          <p className="bg-bg-subtle mt-3 rounded-lg p-3">
+            {view.dest.name} is only about {kmText(view.km)} away. If the driver stays with you and comes back in
+            your car, a local package can cost less: {priceText.threeHours} for 3 hours, or {priceText.fullDay} for a
+            full day of 8 hours. <LocalButton onClick={onUseLocal} />
+          </p>
+        )}
+      </>
+    );
+    details = (
+      <>
         <ul className="border-border mt-3 flex flex-col gap-1.5 border-t pt-3">
           {lines.map((l) => (
             <li key={l.label} className="flex justify-between gap-4">
@@ -130,13 +142,6 @@ export function TripEstimate({
             </dl>
           </div>
         )}
-        {view.plan.local && (
-          <p className="bg-bg-subtle mt-3 rounded-lg p-3">
-            {view.dest.name} is only about {kmText(view.km)} away. If the driver stays with you and comes back in
-            your car, a local package can cost less: {priceText.threeHours} for 3 hours, or {priceText.fullDay} for a
-            full day of 8 hours. <LocalButton onClick={onUseLocal} />
-          </p>
-        )}
       </>
     );
   }
@@ -148,9 +153,19 @@ export function TripEstimate({
       aria-atomic="true"
     >
       {body}
+      <button
+        type="button"
+        aria-expanded={more}
+        aria-controls={moreId}
+        onClick={() => setMore((o) => !o)}
+        className="text-accent-text mt-3 font-semibold underline underline-offset-4"
+      >
+        {more ? 'Hide details' : 'See full details'}
+      </button>
+      <div id={moreId} hidden={!more}>
+      {details}
       <div className="bg-bg-subtle text-fg-muted mt-3 rounded-lg p-3 text-[0.8125rem] leading-relaxed">
         <p className="text-fg font-semibold">How the time is counted, in simple words</p>
-        <div id={howId} className={cn(howOpen ? 'block' : 'hidden', 'md:block')}>
         {oneWay ? (
           <ul className="mt-1 list-disc pl-5">
             <li>
@@ -195,16 +210,7 @@ export function TripEstimate({
             </li>
           </ul>
         )}
-        </div>
-        <button
-          type="button"
-          aria-expanded={howOpen}
-          aria-controls={howId}
-          onClick={() => setHowOpen((o) => !o)}
-          className="text-accent-text mt-1 font-semibold underline underline-offset-4 md:hidden"
-        >
-          {howOpen ? 'Show less' : 'Read more'}
-        </button>
+      </div>
       </div>
       <p className="text-fg-subtle mt-3 text-xs leading-relaxed">
         An estimate
