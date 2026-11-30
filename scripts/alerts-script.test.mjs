@@ -1268,11 +1268,23 @@ describe('job dispatch', () => {
     env.ctx.autoOffers_();
     const o = env.ctx.fromFields(env.store.docs.get('offers/q1'));
     assert.equal(o.price, 2400);
-    assert.equal(o.driverPay, 1680); // 70% of 2,400
+    assert.equal(o.driverPay, 1560); // 65% of 2,400: a long trip starts at a 35% cut
     // The quote wins over the site price for 1 hour / 3 hours too.
     confirm('q2', '3-hours-600', { quote: { mapValue: { fields: { amount: n(700) } } } });
     env.ctx.autoOffers_();
     assert.equal(env.ctx.fromFields(env.store.docs.get('offers/q2')).price, 700);
+  });
+
+  test('a long trip starts at a 35% cut and drops 5% a step while nobody takes it, to 25%', () => {
+    confirm('q1', 'one-way-drop', { quote: { mapValue: { fields: { amount: n(2400) } } } });
+    env.ctx.autoOffers_();
+    const pay = () => env.ctx.fromFields(env.store.docs.get('offers/q1'));
+    assert.deepEqual([pay().cutPercent, pay().driverPay], [35, 1560]);
+    for (const [min, cut, driverPay] of [[2, 30, 1680], [4, 25, 1800], [60, 25, 1800]]) {
+      env.store.docs.get('offers/q1').createdAt = ts(min * 60_000 + 1000);
+      env.ctx.dispatchOffers_();
+      assert.deepEqual([pay().cutPercent, pay().driverPay], [cut, driverPay], `${min} min`);
+    }
   });
 
   test('a confirmed full-day booking is offered by itself at the estimate (top of the range), starting at a 30% cut', () => {
@@ -1475,7 +1487,7 @@ describe('job dispatch', () => {
       confirm('l1', 'one-way-drop', { trip: trip(2500, 1, 4, 284) });
       env.ctx.autoOffers_();
       const short = offerOf('s1');
-      assert.deepEqual([short.price, short.driverPay, short.cutPercent, short.payBy], [1200, 840, 30, 'cut']);
+      assert.deepEqual([short.price, short.driverPay, short.cutPercent, short.payBy], [1200, 780, 35, 'cut']); // a long-trip cut
       const long = offerOf('l1');
       assert.deepEqual([long.price, long.driverPay, long.payBy], [2500, 1000, 'rates']);
       assert.equal(env.telegram.filter((m) => /below the driver/.test(m.text)).length, 0);

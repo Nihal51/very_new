@@ -1452,6 +1452,15 @@ function driverVerify_(body, now) {
 
 var DISPATCH = { firstWave: 3, wideAfterMs: 60 * 1000, alarmAfterMs: 4 * 60 * 1000, freshMs: 10 * 60 * 1000 };
 var AUTO_CUTS = [30, 25, 20];
+/** Long trips (outstation, one-way drop): DriveBuddy's cut starts at 35% and drops 5% a step, to 25%, while nobody takes it. */
+var LONG_TRIP_CUTS = [35, 30, 25];
+function isLongTrip(pkg) {
+  return pkg === 'outstation' || pkg === 'one-way-drop';
+}
+/** The cut steps for an offer's package: the long-trip steps, else the AUTO_OFFER_CUTS ones. */
+function cutsFor(pkg, cuts) {
+  return isLongTrip(pkg) ? LONG_TRIP_CUTS : cuts;
+}
 var AUTO_STEP_MIN = 2;
 
 /** "30,25,20" → [30, 25, 20]: whole percents within 20–30, highest first; anything odd → the default. */
@@ -1639,7 +1648,7 @@ function offerAreaOf(pickup) {
 
 /** What the driver earns: the price minus the cut, rounded down to ₹10 (lib/offers.ts driverPayFor). */
 function driverPayOf(price, cutPercent) {
-  var cut = Math.min(30, Math.max(20, Math.round(cutPercent)));
+  var cut = Math.min(35, Math.max(20, Math.round(cutPercent)));
   return Math.floor(Math.round(price) * (100 - cut) / 100 / 10) * 10;
 }
 
@@ -1826,11 +1835,12 @@ function rateCardFields(b, price, rates, nearKm, drive) {
 function autoOfferFor(id, b, prices, cut, now, rates, nearKm, drive) {
   var price = estimateOf(b, prices).amount;
   if (!price || b.status !== 'confirmed' || b.assignedDriver) return null;
+  if (isLongTrip(b.package)) cut = LONG_TRIP_CUTS[0];
   var area = offerAreaOf(b.pickup);
   if (area.length < 2) area = b.city;
   var offer = {
     bookingId: id, ref: b.ref || '', city: b.city, package: b.package, when: b.preferredTime || '', area: area,
-    to: (b.trip && b.trip.to) || '', price: Math.round(price), cutPercent: Math.min(30, Math.max(20, Math.round(cut))),
+    to: (b.trip && b.trip.to) || '', price: Math.round(price), cutPercent: Math.min(35, Math.max(20, Math.round(cut))),
     driverPay: driverPayOf(price, cut), status: 'open', takenBy: null, takenAt: null, done: false, paid: false,
     paidAt: null, createdAt: now, updatedAt: now, by: 'robot', cities: zoneOf(b.city), payBy: 'cut',
   };
@@ -1987,7 +1997,7 @@ function dispatchOffers_() {
         if (alert) alert.alerted = [];
       }
     } else if (o.by === 'robot' && o.createdAt) {
-      var want = autoCutAt(now - o.createdAt.getTime(), cuts, stepMs);
+      var want = autoCutAt(now - o.createdAt.getTime(), cutsFor(o.package, cuts), stepMs);
       if (want < o.cutPercent) {
         o.cutPercent = want;
         o.driverPay = driverPayOf(o.price, want);
@@ -2010,7 +2020,7 @@ function dispatchOffers_() {
     var cities = offerCities(o);
     var touched = false;
     // Still nobody 10 minutes after the top pay: the neighbouring cities' drivers too, and the customer hears we are on it.
-    if (widenDue(o, alert, cuts, stepMs, now)) {
+    if (widenDue(o, alert, cutsFor(o.package, cuts), stepMs, now)) {
       var wide = citiesWith(o.city);
       wide.forEach(function (c) { if (cities.indexOf(c) < 0) cities.push(c); });
       if (cities.length > offerCities(o).length) {
@@ -2041,7 +2051,8 @@ function dispatchOffers_() {
     if (!step && !touched) return;
     if (step) {
       // An automatic offer only rings Telegram once its pay has reached the top.
-      var notTopYet = rateCard ? !atTop : o.cutPercent > cuts[cuts.length - 1];
+      var steps = cutsFor(o.package, cuts);
+      var notTopYet = rateCard ? !atTop : o.cutPercent > steps[steps.length - 1];
       if (step.alarm && o.by === 'robot' && notTopYet) step = { stage: 2, send: step.send, alarm: false, keepTime: true };
       if (step.send.length) {
         sendPush_(step.send.map(function (d) { return offerPush(o, d.token, raised); }), step.send.map(function (d) { return driverMeta(d.id, d.token); }));
@@ -2260,6 +2271,7 @@ function driverReminderPush(b, id, token) {
  * the booking `b` (payBy 'rates'), else at the first % cut (payBy 'cut').
  */
 function reopenedOffer(o, cut, now, b, rates, nearKm, drive) {
+  if (isLongTrip(o.package)) cut = LONG_TRIP_CUTS[0];
   var fields = {
     status: 'open', takenBy: null, takenAt: null, done: false, cities: zoneOf(o.city), cutPercent: cut,
     driverPay: driverPayOf(o.price, cut), createdAt: now, updatedAt: now, by: 'robot', payBy: 'cut',
