@@ -30,6 +30,27 @@ type Props = { params: Promise<{ place: string }> };
 /** Everything a page says about its place, worked out once for the page and its metadata. */
 function copy(p: Place) {
   const c = p.city.name;
+  if (p.kind === 'town' && p.town.bookAhead) {
+    const t = p.town;
+    // Beyond the 30-minute zone: no arrival promise, and the call settles time and price.
+    return {
+      title: fitTitle(
+        `Driver in ${t.name} — Hire a Driver for Your Car`,
+        `Driver Service in ${t.name} — Hire a Driver`,
+        `Driver in ${t.name}`,
+      ),
+      description: fitDescription(
+        `Hire a police-verified driver in ${t.name} for your own car — full days, long trips, weddings and events. Book ahead; we confirm time and price on the call.`,
+        `Hire a verified driver in ${t.name} for your own car. Book ahead; we confirm the time and price on the call.`,
+      ),
+      eyebrow: `Served from ${c} · about ${t.km} km`,
+      lede: `Need a driver in ${t.name}? DriveBuddy sends a police-verified, sober driver to drive your own car — for a full day, an outstation trip, a wedding or an event. ${t.where}`,
+      coverage: `${t.name} is about ${t.km} km from ${c}, outside our 30-minute zone, so please book a few hours ahead — a day ahead for an early start. We confirm the arrival time and any travel charge on the call before you confirm.`,
+      landmarks: t.landmarks,
+      popular: t.popular,
+      eta: `We tell you on the call. Our driver starts from ${c}, about ${t.km} km away, so book a few hours ahead — a day ahead for an early start.`,
+    };
+  }
   if (p.kind === 'town') {
     const t = p.town;
     return {
@@ -90,6 +111,7 @@ export default async function PlacePage({ params }: Props) {
   if (!p) notFound();
   const t = copy(p);
   const c = p.city;
+  const far = p.kind === 'town' && p.town.bookAhead;
 
   const general = faqs.filter((f) =>
     ['drivers verified', 'provide the car', 'payment methods', 'available at night'].some((n) => f.q.includes(n)),
@@ -102,7 +124,7 @@ export default async function PlacePage({ params }: Props) {
     { q: `How soon can a driver reach ${p.name}?`, a: t.eta },
     {
       q: `What does a driver cost in ${p.name}?`,
-      a: `The same as everywhere we work: ${priceText.oneHour} for one hour, ${priceText.threeHours} for three hours, ${priceText.fullDay} for a local full day, ${priceText.twelveHours} for twelve hours and ${priceText.outstationSpan} a day for outstation trips, by distance. A monthly driver starts from ${priceText.basicFrom} a month. You provide the car and fuel.`,
+      a: `The same as everywhere we work: ${priceText.oneHour} for one hour, ${priceText.threeHours} for three hours, ${priceText.fullDay} for a local full day, ${priceText.twelveHours} for twelve hours and ${priceText.outstationSpan} a day for outstation trips, by distance. A monthly driver starts from ${priceText.basicFrom} a month. You provide the car and fuel.${far ? ` Because the driver comes from ${c.name}, we tell you any travel charge on the call first.` : ''}`,
     },
     ...general,
   ];
@@ -137,7 +159,11 @@ export default async function PlacePage({ params }: Props) {
         id="services"
         eyebrow="What you can book"
         title={`Driver services in ${p.name}`}
-        lede={`Every DriveBuddy service is available in ${p.name}. Pick one to see what it includes and what it costs.`}
+        lede={
+          far
+            ? `Every DriveBuddy service can be booked for ${p.name}; we confirm the timing on the call. Pick one to see what it includes and what it costs.`
+            : `Every DriveBuddy service is available in ${p.name}. Pick one to see what it includes and what it costs.`
+        }
       >
         {/* Towns link to the city pages of the pool that serves them — that is where the driver comes from. */}
         <ServiceLinks city={c} where={c.name} />
@@ -150,7 +176,9 @@ export default async function PlacePage({ params }: Props) {
               <span className="bg-accent-subtle text-accent-text flex size-10 items-center justify-center rounded-xl">
                 <BuildingIcon className="size-5" />
               </span>
-              <h3 className="font-display text-lg font-semibold">Places our drivers know well</h3>
+              <h3 className="font-display text-lg font-semibold">
+                {far ? `Around ${p.name}` : 'Places our drivers know well'}
+              </h3>
             </div>
             <ul className="mt-5 flex flex-col gap-3">
               {t.landmarks.map((l) => (
@@ -160,7 +188,9 @@ export default async function PlacePage({ params }: Props) {
                 </li>
               ))}
             </ul>
-            <p className="text-fg-subtle mt-5 text-sm">Booked most here: {t.popular.toLowerCase()}.</p>
+            <p className="text-fg-subtle mt-5 text-sm">
+              {far ? 'Good for' : 'Booked most here'}: {t.popular.charAt(0).toLowerCase() + t.popular.slice(1)}.
+            </p>
           </Card>
           <Card>
             <div className="flex items-center gap-3">
@@ -183,10 +213,22 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </Section>
 
-      <LocalBooking where={p.name} />
+      <LocalBooking
+        where={p.name}
+        note={
+          far
+            ? `Choose ${p.name} as your city — we call you back to confirm the time and price.`
+            : undefined
+        }
+      />
 
-      <Section id="pricing" eyebrow="Pricing" title={`Driver charges in ${p.name}`}>
-        <PricingCards compact />
+      <Section
+        id="pricing"
+        eyebrow="Pricing"
+        title={`Driver charges in ${p.name}`}
+        lede={far ? `Our usual prices. For ${p.name} we tell you any travel charge and the arrival time on the call.` : undefined}
+      >
+        <PricingCards compact noArrivalPromise={far} />
       </Section>
 
       <Section tone="subtle" id="faq" eyebrow="Questions" title={`Hiring a driver in ${p.name}`}>
@@ -195,7 +237,11 @@ export default async function PlacePage({ params }: Props) {
 
       <ClosingCTA
         title={`Need a driver in ${p.name}?`}
-        lede={`Call us and we send a police-verified, sober driver to ${p.label} to drive your car — any hour, any day.`}
+        lede={
+          far
+            ? `Call us and we arrange a police-verified, sober driver for ${p.label} to drive your car.`
+            : `Call us and we send a police-verified, sober driver to ${p.label} to drive your car — any hour, any day.`
+        }
       />
 
       <JsonLd

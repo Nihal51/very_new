@@ -168,6 +168,12 @@ describe('bookings — creating', () => {
     await assertFails(addDoc(collection(guest(), 'bookings'), booking({ package: 'free-ride' })));
   });
 
+  test('a book-ahead town is a pickup city too', async () => {
+    await assertSucceeds(addDoc(collection(guest(), 'bookings'), booking({ city: 'Korba' })));
+    await assertSucceeds(addDoc(collection(guest(), 'bookings'), booking({ city: 'Janjgir-Champa' })));
+    await assertSucceeds(addDoc(collection(guest(), 'bookings'), booking({ city: 'Other place in Chhattisgarh' })));
+  });
+
   const trip = (extra = {}) => ({
     to: 'Delhi', destId: 'delhi', kind: 'one-way', km: 1214, days: 3, returnHours: 11, estFrom: 5550, estTo: 6150, ...extra,
   });

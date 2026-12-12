@@ -50,4 +50,13 @@ export const CITY_CENTRES: Record<string, { lat: number; lng: number }> = {
   Bhilai: { lat: 21.1938, lng: 81.3509 },
   Durg: { lat: 21.1904, lng: 81.2849 },
   Bilaspur: { lat: 22.0797, lng: 82.1391 },
+  // Book-ahead towns (lib/local-seo.ts): town centres, the customer drags the pin from there.
+  Rajnandgaon: { lat: 21.0971, lng: 81.0302 },
+  Mahasamund: { lat: 21.1074, lng: 82.0948 },
+  'Janjgir-Champa': { lat: 22.009, lng: 82.577 },
+  Dhamtari: { lat: 20.7074, lng: 81.5497 },
+  Korba: { lat: 22.3595, lng: 82.7501 },
+  Raigarh: { lat: 21.8974, lng: 83.395 },
+  Ambikapur: { lat: 23.1199, lng: 83.1955 },
+  Jagdalpur: { lat: 19.0748, lng: 82.008 },
 };

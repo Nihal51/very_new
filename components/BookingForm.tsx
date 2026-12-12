@@ -18,6 +18,7 @@ import { bookingPackages, cities } from '@/lib/content';
 import { submitDoc } from '@/lib/firebase';
 import { cn } from '@/lib/cn';
 import { mapsLink, type PickupGeo } from '@/lib/geo';
+import { OTHER_PLACE, bookAheadTowns } from '@/lib/local-seo';
 import { formatPhone, site, telHref, waHref } from '@/lib/site';
 import type { Place } from '@/lib/places';
 import { ELSEWHERE, PLACE, tripFor, tripRecord, tripSummary, whenText, type TripView } from '@/lib/trip';
@@ -232,7 +233,7 @@ export function BookingForm({
       ...(note && { notes: note }),
       ...(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when) && { when }),
       ...(bookingPackages.some((p) => p.value === pkg) && { pkg }),
-      ...(cities.some((c) => c.name === city) && { city }),
+      ...([...cities, ...bookAheadTowns].some((c) => c.name === city) && { city }),
       ...((to === ELSEWHERE || findDestination(to)) && { dest: to }),
       ...(/^[1-9]\d?$/.test(days) && { days }),
       ...(nonstop && { nonstop }),
@@ -510,6 +511,14 @@ export function BookingForm({
                       {c.name}
                     </option>
                   ))}
+                  <optgroup label="Book ahead: we confirm time and price on the call">
+                    {bookAheadTowns.map((t) => (
+                      <option key={t.slug} value={t.name}>
+                        {t.name}
+                      </option>
+                    ))}
+                    <option value={OTHER_PLACE}>{OTHER_PLACE}</option>
+                  </optgroup>
                 </Select>
               )}
             </Field>
@@ -642,6 +651,7 @@ export function BookingForm({
               name="pickup"
               required
               error={errors.pickup}
+              hint={values.city === OTHER_PLACE ? 'Write your town or village too. We call you to confirm the time and price.' : undefined}
               className="sm:col-span-2"
             >
               {(p) => (

@@ -49,10 +49,15 @@ export const settings = {
      profile:     your Google Business Profile link (Google Maps → Share → Copy link)
      writeReview: optional — the "Get more reviews" link from your profile, which
                   opens the review box directly (https://g.page/r/…/review).
-                  Leave it '' and the review button uses the profile link. */
+                  Leave it '' and the review button uses the profile link.
+     cityReviews: when a city gets its own Google profile, paste that profile's
+                  review link next to the city. Customers who booked in that
+                  city are then asked to review it (the WhatsApp review request
+                  and thedrivebuddy.in/review/<city>/). '' = the main profile. */
   google: {
     profile: 'https://maps.app.goo.gl/5yJuHkFUZXmYgVhJ6',
     writeReview: 'https://search.google.com/local/writereview?placeid=ChIJs-jfFPrdKDoRHsazUysqIks',
+    cityReviews: { bhilai: '', durg: '', bilaspur: '' },
   },
 
   /* ------------------------------------------------------- customer login --

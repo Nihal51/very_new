@@ -81,6 +81,9 @@ export const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 /** Google Business Profile, and the link that opens its review box (falls back to the profile). */
 export const googleProfileHref = settings.google.profile;
 export const googleReviewHref = settings.google.writeReview.trim() || settings.google.profile;
+const cityReviews: Record<string, string> = settings.google.cityReviews;
+/** The review box for customers from one city: that city's own profile once site-settings.ts has it, else the main one. */
+export const reviewHrefFor = (citySlug: string) => cityReviews[citySlug]?.trim() || googleReviewHref;
 export const asset = (path: string) => `${basePath}${path}`;
 
 /** `tel:` href for the primary number, in E.164. */export const telHref = `tel:+91${site.phone}`;

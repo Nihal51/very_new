@@ -25,6 +25,7 @@ import { formatPhone, site } from '@/lib/site';
 export const dynamic = 'force-static';
 
 const url = (path: string) => `${site.url}${path}`;
+const cityName = (slug: string) => cities.find((c) => c.slug === slug)?.name ?? slug;
 
 function body(): string {
   const lines: string[] = [];
@@ -72,7 +73,15 @@ function body(): string {
     '',
     '## Nearby towns (also covered by the 30-minute arrival promise)',
     '',
-    ...towns.map((t) => `- [Driver in ${t.name}](${url(placePath(t))}) — about ${t.km} km from Raipur`),
+    ...towns
+      .filter((t) => !t.bookAhead)
+      .map((t) => `- [Driver in ${t.name}](${url(placePath(t))}) — about ${t.km} km from ${cityName(t.servedFrom)}`),
+    '',
+    '## Further towns (book ahead; arrival time and price confirmed on the call)',
+    '',
+    ...towns
+      .filter((t) => t.bookAhead)
+      .map((t) => `- [Driver in ${t.name}](${url(placePath(t))}) — about ${t.km} km from ${cityName(t.servedFrom)}`),
     `- [Every area we cover](${url('/driver-in/')})`,
     '',
     '## Key pages',

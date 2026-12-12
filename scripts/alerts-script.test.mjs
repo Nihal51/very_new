@@ -708,6 +708,35 @@ describe('customer updates', () => {
     assert.equal(b.whatsappKey.stringValue, 'assigned:d2');
   });
 
+  test('a completed trip gets one Google review request for its city, only once the template is set', () => {
+    env.props.set('WHATSAPP_TOKEN', 'EAAG-test');
+    env.props.set('WHATSAPP_PHONE_ID', '1234567890');
+    seedBooking(env.store, 'b1', { extra: { ref: s('DB-1001'), name: s('Ramesh Kumar Sahu'), city: s('Bhilai') } });
+    adminSets('b1', { status: s('completed') });
+    env.ctx.tick();
+    assert.equal(env.whatsapps.length, 0);
+
+    env.props.set('REVIEW_TEMPLATE', 'review_request');
+    adminSets('b1', { notes: s('paid cash') });
+    env.ctx.tick();
+    adminSets('b1', { notes: s('paid cash, said thanks') });
+    env.ctx.tick();
+    assert.equal(env.whatsapps.length, 1);
+    const w = env.whatsapps[0];
+    assert.equal(w.body.to, '919111473929');
+    assert.equal(w.body.template.name, 'review_request');
+    assert.deepEqual(
+      w.body.template.components[0].parameters.map((p) => p.text),
+      ['Ramesh', 'https://thedrivebuddy.in/review/bhilai/'],
+    );
+    assert.equal(env.store.docs.get('bookings/b1').reviewAsked.stringValue, 'sent');
+    const other = env.ctx.whatsappReview({
+      booking: { phone: '9111473929', name: 'Asha', city: 'Other place in Chhattisgarh' },
+      template: 'review_request', language: 'en', siteUrl: 'https://thedrivebuddy.in',
+    });
+    assert.equal(other.template.components[0].parameters[1].text, 'https://thedrivebuddy.in/review/raipur/');
+  });
+
   test('the app booking is labelled in Telegram and in the timeline', () => {
     seedBooking(env.store, 'b1', { extra: { source: s('app') } });
     env.ctx.processBookings_();
@@ -1261,6 +1290,14 @@ describe('job dispatch', () => {
     env.store.docs.get('offers/b1').price = n(999);
     env.ctx.autoOffers_();
     assert.equal(env.store.docs.get('offers/b1').price.integerValue, '999');
+  });
+
+  test('a book-ahead town or "Other place" is never offered by itself: the office prices it on the call', () => {
+    confirm('k1', '3-hours-600', { city: s('Korba'), pickup: s('Transport Nagar, Korba') });
+    confirm('o1', '3-hours-600', { city: s('Other place in Chhattisgarh'), pickup: s('Main road, Kawardha') });
+    env.ctx.autoOffers_();
+    assert.equal(env.store.docs.get('offers/k1'), undefined);
+    assert.equal(env.store.docs.get('offers/o1'), undefined);
   });
 
   test('any package with a price saved on the call goes out at that price', () => {

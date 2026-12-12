@@ -851,7 +851,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Do you serve places outside Raipur, Bhilai, Durg and Bilaspur?',
-    a: `Pickups are in these four cities. Outstation trips and one-way car drops start from any of them and can go anywhere in Chhattisgarh and beyond — call ${phone} for a quote on the full journey.`,
+    a: `Pickups are in these four cities, and — booked ahead, with the time and price confirmed on the call — in Rajnandgaon, Mahasamund, Janjgir-Champa, Dhamtari, Korba, Raigarh, Ambikapur, Jagdalpur and anywhere else in Chhattisgarh. Outstation trips and one-way car drops start from any of them and can go anywhere in Chhattisgarh and beyond — call ${phone} for a quote on the full journey.`,
   },
   {
     q: 'How does the online booking form work?',

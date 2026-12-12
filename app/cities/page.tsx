@@ -26,13 +26,16 @@ export const metadata: Metadata = pageMeta({
   path: '/cities/',
 });
 
+const near = towns.filter((t) => !t.bookAhead);
+const far = towns.filter((t) => t.bookAhead);
+
 export default function CitiesPage() {
   return (
     <>
       <PageHero
         eyebrow="Service area"
         title="Where we operate"
-        lede={`Four cities across ${site.region}, each with its own driver roster on duty around the clock, plus ${towns.length} nearby towns: ${towns.map((t) => t.name).join(', ')}. Pick your city or town to see the areas we cover.`}
+        lede={`Four cities across ${site.region}, each with its own driver roster on duty around the clock, plus ${near.length} nearby towns: ${near.map((t) => t.name).join(', ')}. Further out, book ahead in ${far.map((t) => t.name).join(', ')}. Pick your city or town to see the areas we cover.`}
         trail={trail}
       />
 

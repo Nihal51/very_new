@@ -11,7 +11,8 @@ import { extraRates, plans } from '@/lib/content';
  * On phones this is a horizontal snap rail rather than a four-up grid squashed
  * into one column of stubs — the cards keep a readable width and swipe.
  */
-export function PricingCards({ compact = false }: { compact?: boolean }) {
+/** `noArrivalPromise`: for towns outside the 30-minute zone, where the arrival time is agreed on the call. */
+export function PricingCards({ compact = false, noArrivalPromise = false }: { compact?: boolean; noArrivalPromise?: boolean }) {
   return (
     <div>
       <div
@@ -54,7 +55,7 @@ export function PricingCards({ compact = false }: { compact?: boolean }) {
               <p className="text-fg-muted mt-3 text-sm">{plan.blurb}</p>
 
               <ul className="mt-5 flex flex-col gap-2.5">
-                {plan.features.map((feature) => (
+                {plan.features.filter((f) => !(noArrivalPromise && /30-minute/.test(f))).map((feature) => (
                   <li key={feature} className="flex gap-2.5 text-sm">
                     <CheckIcon className="text-success mt-0.5 size-4 shrink-0" />
                     <span className="text-fg-muted">{feature}</span>

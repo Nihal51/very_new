@@ -19,7 +19,7 @@ export type NearRate = Range & { upToKm: number };
 export type SiteSettings = {
   notice: { show: boolean; text: string };
   contact: { phone: string; phoneAlt: string; whatsapp: string; email: string };
-  google: { profile: string; writeReview: string };
+  google: { profile: string; writeReview: string; cityReviews: Record<string, string> };
   login: { phoneOtp: boolean };
   /** The alerts robot's web-app URL; the website pings it after each booking so alerts go out in seconds. */
   alerts: { pingUrl: string };
@@ -185,6 +185,8 @@ export function checkSettings(s: SiteSettings, driverCosts?: string): SiteSettin
   };
   googleLink('google.profile', s.google.profile);
   if (s.google.writeReview.trim()) googleLink('google.writeReview', s.google.writeReview);
+  for (const [city, url] of Object.entries(s.google.cityReviews))
+    if (url.trim()) googleLink(`google.cityReviews.${city}`, url);
 
   if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(s.app.minVersion))
     problems.push(`app.minVersion must look like 1.0.0 (it is "${s.app.minVersion}")`);

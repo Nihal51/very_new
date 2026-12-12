@@ -162,6 +162,15 @@ service cloud.firestore {
       return value in ['Raipur', 'Bhilai', 'Durg', 'Bilaspur'];
     }
 
+    // A booking's city: the four cities, the book-ahead towns of the booking form
+    // and "Other place in Chhattisgarh" (lib/local-seo.ts). Their jobs are offered
+    // to the drivers of the city that serves them (components/admin/OfferPanel.tsx).
+    function isBookingCity(value) {
+      return isServedCity(value) || value in [
+        'Rajnandgaon', 'Mahasamund', 'Janjgir-Champa', 'Dhamtari',
+        'Korba', 'Raigarh', 'Ambikapur', 'Jagdalpur', 'Other place in Chhattisgarh'];
+    }
+
     // Numbers an admin blocked from /admin (spam, abuse): no new bookings or
     // driver applications with them, from the website or the app.
     function isBlocked(phone) {
@@ -458,7 +467,7 @@ service cloud.firestore {
         ])
         && isText(request.resource.data.name, 2, 60)
         && isMobile(request.resource.data.phone)
-        && isServedCity(request.resource.data.city)
+        && isBookingCity(request.resource.data.city)
         && request.resource.data.package in [
           '1-hour-300',
           '3-hours-600',

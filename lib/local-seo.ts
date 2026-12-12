@@ -9,10 +9,12 @@
  * Rules that keep these pages on the right side of Google's doorway-page policy:
  *  - Only places the owner confirmed we actually serve (8 Oct 2026: the four
  *    cities, Arang, Naya Raipur, Abhanpur, Kumhari and Tilda-Neora). Do not add a
- *    town here until a driver can really be sent there.
+ *    town here until a driver can really be sent there. Dec 2026: the owner asked
+ *    for eight more towns across Chhattisgarh. They carry `bookAhead`, so their
+ *    pages make no 30-minute promise and say we confirm time and price on the call.
  *  - Every page carries something true and specific to the place (distance, the
  *    road it sits on, the landmarks, the areas next to it), not just a swapped name.
- *  - The 30-minute arrival promise covers the five towns too — confirmed by the
+ *  - The 30-minute arrival promise covers the first five towns too — confirmed by the
  *    owner on 11 Oct 2026. If that ever stops holding for a town, take it out of
  *    that town's copy here and in app/driver-in/[place]/page.tsx before anything else.
  */
@@ -56,6 +58,8 @@ export type Town = {
   popular: string;
   /** Other names people type for the town. */
   alsoCalled?: string;
+  /** Outside the 30-minute promise: the page asks people to book ahead and confirms time and price on the call. */
+  bookAhead?: boolean;
 };
 
 /** Confirmed by the owner on 8 Oct 2026. */
@@ -118,7 +122,110 @@ export const towns: Town[] = [
     landmarks: ['Tilda-Neora railway station', 'Tilda market', 'Road to Raipur'],
     popular: 'Long drives into Raipur for the airport, hospitals and family visits',
   },
+  /* Further towns, added at the owner's request in Dec 2026 so people across
+     Chhattisgarh find us. Distances are rough road km from the city whose drivers
+     go; check them, and the landmarks, before publishing. */
+  {
+    slug: 'rajnandgaon',
+    name: 'Rajnandgaon',
+    servedFrom: 'durg',
+    km: 35,
+    bookAhead: true,
+    where:
+      'Rajnandgaon is west of Durg on the Mumbai–Kolkata highway (NH-53), so a driver from our Durg pool comes out along the highway.',
+    landmarks: [
+      'Rajnandgaon railway station',
+      'Digvijay College',
+      'NH-53 towards Durg and Raipur',
+      'Road to Maa Bamleshwari temple, Dongargarh',
+    ],
+    popular: 'Trips to Raipur airport and darshan at Dongargarh',
+  },
+  {
+    slug: 'mahasamund',
+    name: 'Mahasamund',
+    servedFrom: 'raipur',
+    km: 55,
+    bookAhead: true,
+    where: 'Mahasamund is east of Raipur past Arang, so a driver from our Raipur pool comes out along the highway.',
+    landmarks: ['Mahasamund railway station', 'Laxman temple, Sirpur', 'Khallari Mata temple', 'Road to Raipur via Arang'],
+    popular: 'Trips into Raipur for hospitals, shopping and the airport',
+  },
+  {
+    slug: 'janjgir-champa',
+    name: 'Janjgir-Champa',
+    alsoCalled: 'Janjgir, Champa',
+    servedFrom: 'bilaspur',
+    km: 60,
+    bookAhead: true,
+    where:
+      'Janjgir and Champa are east of Bilaspur on the road and railway towards Raigarh, so a driver from our Bilaspur pool comes out to you.',
+    landmarks: ['Champa railway junction', 'Vishnu temple, Janjgir', 'Hasdeo river at Champa', 'Road to Bilaspur'],
+    popular: 'Trips to Bilaspur hospitals and the railway station, and long drives to Raipur',
+  },
+  {
+    slug: 'dhamtari',
+    name: 'Dhamtari',
+    servedFrom: 'raipur',
+    km: 80,
+    bookAhead: true,
+    where:
+      'Dhamtari is south of Raipur on NH-30, past Abhanpur, so a driver from our Raipur pool comes down the highway.',
+    landmarks: ['Gangrel Dam (Ravishankar Sagar)', 'Maa Bilai Mata temple', 'Dhamtari bus stand', 'NH-30 towards Raipur and Kanker'],
+    popular: 'Drives into Raipur for hospitals and the airport, and family trips to Gangrel',
+  },
+  {
+    slug: 'korba',
+    name: 'Korba',
+    servedFrom: 'bilaspur',
+    km: 95,
+    bookAhead: true,
+    where:
+      'Korba, the power-plant and coal town on the Hasdeo river, is north-east of Bilaspur, and a driver from our Bilaspur pool comes out to you.',
+    landmarks: ['NTPC Korba', 'BALCO Nagar', 'SECL Gevra and Kusmunda mines', 'Korba railway station'],
+    popular: 'Long drives to Bilaspur, Raipur and the airport',
+  },
+  {
+    slug: 'raigarh',
+    name: 'Raigarh',
+    servedFrom: 'bilaspur',
+    km: 150,
+    bookAhead: true,
+    where:
+      'Raigarh is east of Bilaspur past Champa and Kharsia, near the Odisha border, and a driver from our Bilaspur pool travels out to you.',
+    landmarks: ['Jindal Steel and Power (JSPL)', 'Raigarh railway station', 'Kelo river', 'O.P. Jindal University'],
+    popular: 'Long drives to Bilaspur and Raipur, and outstation trips',
+  },
+  {
+    slug: 'ambikapur',
+    name: 'Ambikapur',
+    alsoCalled: 'Surguja',
+    servedFrom: 'bilaspur',
+    km: 220,
+    bookAhead: true,
+    where:
+      'Ambikapur, the Surguja headquarters, is north of Bilaspur on NH-130 via Katghora, and a driver from our Bilaspur pool travels up to you.',
+    landmarks: ['Maa Mahamaya temple', 'Ambikapur railway station', 'Mainpat hill station', 'NH-130 towards Katghora and Bilaspur'],
+    popular: 'Long drives to Bilaspur and Raipur, and trips to Mainpat',
+  },
+  {
+    slug: 'jagdalpur',
+    name: 'Jagdalpur',
+    alsoCalled: 'Bastar',
+    servedFrom: 'raipur',
+    km: 290,
+    bookAhead: true,
+    where:
+      'Jagdalpur, the Bastar headquarters, is south of Raipur on NH-30 via Dhamtari, Kanker and Kondagaon, and a driver from our Raipur pool travels down to you.',
+    landmarks: ['Bastar Palace and Danteshwari temple', 'Dalpat Sagar lake', 'Chitrakote Falls', 'Jagdalpur airport'],
+    popular: 'Long drives to Raipur and trips to Chitrakote and Tirathgarh falls',
+  },
 ];
+
+/** Towns customers can pick as their city in the booking form (also in firestore.rules → isServedCity). */
+export const bookAheadTowns = towns.filter((t) => t.bookAhead);
+/** The last choice in the booking form's city list: any other town or village, written into the pickup address. */
+export const OTHER_PLACE = 'Other place in Chhattisgarh';
 
 /* ---------------------------------------------------------------- localities */
 

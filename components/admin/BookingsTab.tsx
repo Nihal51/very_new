@@ -44,7 +44,7 @@ import {
   withdrawOffer,
 } from '@/lib/admin';
 import type { Offer } from '@/lib/offers';
-import { driverAssignedMessage, type MessageLanguage } from '@/lib/customer-messages';
+import { driverAssignedMessage, reviewRequestMessage, type MessageLanguage } from '@/lib/customer-messages';
 import { site } from '@/lib/site';
 import { tripSummary } from '@/lib/trip';
 import {
@@ -581,6 +581,37 @@ function TellCustomer({ b }: { b: Booking }) {
   );
 }
 
+/**
+ * After the trip: one tap opens WhatsApp with a Google review request and the
+ * link for the booking's city (site-settings.ts → google.cityReviews) — press
+ * Send. The alerts robot sends it by itself once its review template is set up.
+ */
+function AskForReview({ b }: { b: Booking }) {
+  const phone = String(b.phone ?? '').replace(/\D/g, '').slice(-10);
+  const link = (lang: MessageLanguage) =>
+    `https://wa.me/91${phone}?text=${encodeURIComponent(reviewRequestMessage({ customerName: b.name, city: b.city, siteUrl: site.url }, lang))}`;
+  const cls =
+    'border-border-strong bg-bg hover:bg-surface inline-flex h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold';
+  return (
+    <div className="bg-accent-subtle border-accent-border rounded-xl border p-3">
+      <p className="text-sm font-semibold">Ask for a Google review</p>
+      <p className="text-fg-subtle mt-0.5 text-xs">
+        Ask every customer, happy or not — Google does not allow asking only happy ones.
+      </p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <a href={link('en')} target="_blank" rel="noopener noreferrer" className={cls}>
+          <WhatsappIcon className="size-4" />
+          English
+        </a>
+        <a href={link('hi')} target="_blank" rel="noopener noreferrer" className={cls}>
+          <WhatsappIcon className="size-4" />
+          हिंदी
+        </a>
+      </div>
+    </div>
+  );
+}
+
 /** id → number from the drivers list: a driver ref's number (on the ref while bookings still carry it). */
 function driverPhoneLookup(drivers: Driver[]) {
   const byId = new Map(drivers.map((d) => [d.id, d.phone]));
@@ -733,6 +764,11 @@ function BookingDetail({
           {b.status === 'assigned' && b.assignedDriver && (
             <div className="col-span-2">
               <TellCustomer b={b} />
+            </div>
+          )}
+          {b.status === 'completed' && (
+            <div className="col-span-2">
+              <AskForReview b={b} />
             </div>
           )}
           {b.status === 'cancelled' && b.cancelReason && (

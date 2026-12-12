@@ -95,3 +95,40 @@ Each booking is messaged once per driver, once DriveBuddy has confirmed him
 sends the new driver's name; saving the same booking again does not. The
 one-tap message in `/admin` likewise names the driver and gives DriveBuddy's
 number, never his.
+
+## Google review request after the trip (optional)
+
+**Works today, free:** in `/admin`, open a completed booking and tap
+**English** or **हिंदी** under *Ask for a Google review*. WhatsApp opens with
+the message and the link typed in; you press Send.
+
+The link is `thedrivebuddy.in/review/<city>/` for the city the booking was
+made in. That page opens the Google review box of that city's profile: the
+main profile until you paste a city's own review link into `site-settings.ts`
+→ `google.cityReviews` (for example once a Bhilai profile exists). Nothing
+else changes when you add one.
+
+**Automatic** (needs the setup above): the robot sends one review request when
+a booking is marked *Completed*, never twice.
+
+1. Create a second template: WhatsApp Manager → Message templates → **Create
+   template** → name `review_request`, same language as the first. Meta may put
+   it in the **Marketing** category, which costs more per message than Utility;
+   check the rate. Body, exactly:
+
+   ```
+   Hello {{1}}, thank you for choosing DriveBuddy. How was your trip? Please share your experience in a quick Google review, it takes a minute and helps other families find a safe driver: {{2}}
+   ```
+
+   Sample values: `Ramesh`, `https://thedrivebuddy.in/review/raipur/`.
+   Hindi version:
+
+   ```
+   नमस्ते {{1}}, DriveBuddy चुनने के लिए धन्यवाद। आपकी यात्रा कैसी रही? Google पर अपना अनुभव लिख दीजिए, एक मिनट लगेगा और दूसरे परिवारों को भरोसेमंद ड्राइवर ढूँढने में मदद मिलेगी: {{2}}
+   ```
+
+2. Once it is *Approved*, add the script property `REVIEW_TEMPLATE` =
+   `review_request`. The booking gets `reviewAsked: "sent"` (or `"failed"`).
+
+Google's rules: ask every customer, not only happy ones, and never offer a
+discount or gift for a review. Both messages already follow this.

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { driverAssignedMessage } from '../lib/customer-messages.ts';
+import { driverAssignedMessage, reviewLink, reviewRequestMessage } from '../lib/customer-messages.ts';
 
 const input = {
   customerName: 'Ramesh Kumar Sahu',
@@ -44,4 +44,29 @@ test('Hindi carries the same details', () => {
 
 test('a booking not numbered yet still reads naturally', () => {
   assert.ok(driverAssignedMessage({ ...input, bookingRef: '' }, 'en').includes('Your DriveBuddy driver is confirmed.'));
+});
+
+test('the review request links to the booking city’s review page', () => {
+  const m = { customerName: 'Ramesh Kumar Sahu', city: 'Bhilai', siteUrl: 'https://thedrivebuddy.in/' };
+  assert.equal(
+    reviewRequestMessage(m, 'en'),
+    [
+      'Hello Ramesh,',
+      'Thank you for choosing DriveBuddy. How was your trip?',
+      '',
+      'Please share your experience in a quick Google review — it takes a minute and helps other families find a safe driver:',
+      'https://thedrivebuddy.in/review/bhilai/',
+      '— DriveBuddy',
+    ].join('\n'),
+  );
+  const hi = reviewRequestMessage(m, 'hi');
+  for (const part of ['नमस्ते Ramesh,', 'Google', 'https://thedrivebuddy.in/review/bhilai/']) assert.ok(hi.includes(part), part);
+  // Never only the happy ones (Google's review policy).
+  assert.ok(!/happy|satisfied|5 star|five star/i.test(reviewRequestMessage(m, 'en')));
+});
+
+test('a booking without a city goes to the main (Raipur) review page', () => {
+  assert.equal(reviewLink('https://thedrivebuddy.in', ' '), 'https://thedrivebuddy.in/review/raipur/');
+  assert.equal(reviewLink('https://thedrivebuddy.in', 'Other place in Chhattisgarh'), 'https://thedrivebuddy.in/review/raipur/');
+  assert.equal(reviewLink('https://thedrivebuddy.in', 'Janjgir-Champa'), 'https://thedrivebuddy.in/review/janjgir-champa/');
 });

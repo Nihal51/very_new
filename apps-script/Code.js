@@ -49,6 +49,9 @@
  *   WHATSAPP_TEMPLATE    default driver_assigned
  *   WHATSAPP_LANGUAGE    default en (or hi — the language of the approved template)
  *   WHATSAPP_API_VERSION default v23.0
+ *   REVIEW_TEMPLATE      optional: the approved "review request" template's name.
+ *                        One Google review request per completed trip, once
+ *                        WhatsApp is set up; off until set (docs/whatsapp.md)
  *   RAILRADAR_API_KEY    optional: RailRadar key (railradar.in/developers) — the
  *                        booking estimate's real trains home. Off until set.
  *   RAIL_MINUTE_LIMIT    calls to RailRadar a minute, default 25 (Developer plan
@@ -606,6 +609,33 @@ function whatsappAssigned(c) {
           text(prettyPhone(c.contactPhone)),
           text(formatWhen(b.preferredTime)),
         ],
+      }],
+    },
+  };
+}
+
+/**
+ * WhatsApp Cloud API request for the approved "review request" template
+ * (docs/whatsapp.md). Values: customer's first name, and our /review/<city>/
+ * link, which opens that city's Google review box — the same link as the
+ * one-tap message in /admin (lib/customer-messages.ts, reviewLink).
+ */
+function whatsappReview(c) {
+  var b = c.booking;
+  var d = String(b.phone == null ? '' : b.phone).replace(/\D/g, '').slice(-10);
+  var city = String(b.city == null ? '' : b.city).trim().toLowerCase();
+  if (!/^[a-z-]+$/.test(city)) city = 'raipur'; // "Other place in Chhattisgarh": the main profile
+  var text = function (v) { return { type: 'text', text: oneLine(v) }; };
+  return {
+    messaging_product: 'whatsapp',
+    to: '91' + d,
+    type: 'template',
+    template: {
+      name: c.template,
+      language: { code: c.language },
+      components: [{
+        type: 'body',
+        parameters: [text(firstName(b.name)), text(String(c.siteUrl).replace(/\/+$/, '') + '/review/' + city + '/')],
       }],
     },
   };
@@ -1833,6 +1863,8 @@ function rateCardFields(b, price, rates, nearKm, drive) {
 
 /** The automatic offer for a confirmed booking with a price, in the exact shape firestore.rules checks; null if not one. */
 function autoOfferFor(id, b, prices, cut, now, rates, nearKm, drive) {
+  // A book-ahead town or "Other place in Chhattisgarh": the office prices it on the call and posts the offer from /admin.
+  if (!ZONES.some(function (z) { return z.indexOf(b.city) >= 0; })) return null;
   var price = estimateOf(b, prices).amount;
   if (!price || b.status !== 'confirmed' || b.assignedDriver) return null;
   if (isLongTrip(b.package)) cut = LONG_TRIP_CUTS[0];
@@ -4543,6 +4575,13 @@ function notifyCustomer_(id, b) {
     }));
   }
 
+  // After the trip, once the review template is approved: one Google review request, ever ("failed" is not retried).
+  if (b.status === 'completed' && !b.reviewAsked && prop_('REVIEW_TEMPLATE') && whatsappReady_()) {
+    fields.reviewAsked = sendWhatsapp_(whatsappReview({
+      booking: b, template: prop_('REVIEW_TEMPLATE'), language: prop_('WHATSAPP_LANGUAGE'), siteUrl: prop_('SITE_URL'),
+    }));
+  }
+
   var keys = Object.keys(fields);
   if (!keys.length) return;
   fsCommit_([{
@@ -6000,7 +6039,7 @@ if (typeof module !== 'undefined') {
     bookingEmail: bookingEmail, driverTelegram: driverTelegram, reminderTelegram: reminderTelegram,
     bookingRecord: bookingRecord, driverRecord: driverRecord, columnLetter: columnLetter,
     toValue: toValue, fromValue: fromValue, toFields: toFields, fromFields: fromFields,
-    updateKey: updateKey, customerPush: customerPush, whatsappAssigned: whatsappAssigned, floodTelegram: floodTelegram,
+    updateKey: updateKey, customerPush: customerPush, whatsappAssigned: whatsappAssigned, whatsappReview: whatsappReview, floodTelegram: floodTelegram,
     tripClockOf: tripClockOf, tripClockNews: tripClockNews, sameClock: sameClock, hoursText: hoursText, tripTelegram: tripTelegram,
     parseTrainQueries: parseTrainQueries, railTrain: railTrain, railResult: railResult, istDay: istDay, dayPlus: dayPlus,
     estimateOf: estimateOf,

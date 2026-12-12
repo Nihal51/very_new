@@ -11,8 +11,16 @@ import { markOfferPaid, postOffer, withdrawOffer } from '@/lib/admin';
 import { pingAlerts } from '@/lib/firebase';
 import { type Booking, formatDateTime, prettyPhone } from '@/lib/bookings';
 import { estimateBasisText, estimateOf } from '@/lib/estimate';
-import { CUT, RATE_RAISE, type Offer, citiesText, driverPayFor, offerArea, offerCitiesFor, offerSettlement } from '@/lib/offers';
+import { cities } from '@/lib/content';
+import { towns } from '@/lib/local-seo';
+import { CUT, RATE_RAISE, type Offer, ZONES, citiesText, driverPayFor, offerArea, offerCitiesFor, offerSettlement } from '@/lib/offers';
 import { rupeeRange, rupees, settings } from '@/lib/settings';
+
+/** A book-ahead town's job goes to the drivers of the city that serves it (lib/local-seo.ts); "Other place" to Raipur's. */
+const offerCity = (city: string) =>
+  ZONES.some((z) => z.includes(city))
+    ? city
+    : (cities.find((c) => c.slug === towns.find((t) => t.name === city)?.servedFrom)?.name ?? 'Raipur');
 
 const CUTS = Array.from({ length: CUT.max - CUT.min + 1 }, (_, i) => CUT.min + i);
 
@@ -75,7 +83,7 @@ export function OfferPanel({
         {
           bookingId: b.id,
           ref: b.ref ?? '',
-          city: b.city,
+          city: offerCity(b.city),
           package: b.package,
           when: b.preferredTime,
           area,
@@ -230,7 +238,7 @@ export function OfferPanel({
           </p>
           <div>
             <Button loading={busy === 'post'} disabled={!priceOk || area.trim().length < 2} onClick={post}>
-              Offer to {citiesText(offerCitiesFor(b.city))} drivers
+              Offer to {citiesText(offerCitiesFor(offerCity(b.city)))} drivers
             </Button>
           </div>
         </div>
