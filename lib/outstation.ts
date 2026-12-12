@@ -269,8 +269,8 @@ export function airKm(a: { lat: number; lng: number }, b: { lat: number; lng: nu
  * winding the road to that place is from Raipur — good to about ±10%, which is
  * all an estimate needs; the team confirms on the call.
  */
-export function roadKm(from: PickupCity, dest: Destination): number {
-  const origin = findDestination(from.toLowerCase());
+export function roadKm(from: PickupCity | Destination, dest: Destination): number {
+  const origin = typeof from === 'string' ? findDestination(from.toLowerCase()) : from;
   if (!origin || origin.id === dest.id) return 0;
   if (origin.id === 'raipur') return dest.fromRaipur.road;
   const viaRaipur = origin.fromRaipur.road + dest.fromRaipur.road;

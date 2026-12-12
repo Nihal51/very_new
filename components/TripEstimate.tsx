@@ -9,6 +9,7 @@ import { dayRateFor } from '@/lib/outstation';
 import { seatsLink, type ReturnOption } from '@/lib/rail';
 import { priceText, rupeeRange, rupees, settings, tripRules } from '@/lib/settings';
 import {
+  baseCityOf,
   estimateLines,
   estimateNote,
   hmText,
@@ -63,7 +64,8 @@ export function TripEstimate({
   let details: ReactNode = null;
   if (!city) {
     body = <p className="text-fg-muted">Choose your city above to see the estimate.</p>;
-  } else if (elsewhere) {
+  } else if (elsewhere || !baseCityOf(city)) {
+    // A place not in the list, or a pickup at "Other place in Chhattisgarh": the team prices it on the call.
     body = (
       <p className="text-fg-muted">
         We work out the distance and call you with the price:{' '}
@@ -98,6 +100,11 @@ export function TripEstimate({
           {view.place ? ' by road (estimated from the map — the team confirms)' : ''} one way ·{' '}
           {view.est.time ? `the driver is away about ${view.est.time.hours} h` : tripDays(view)}
         </p>
+        {baseCityOf(city) !== city && (
+          <p className="text-fg-muted mt-1">
+            Your driver comes from {baseCityOf(city)}: his travel to {city} is added on the call.
+          </p>
+        )}
         {view.plan.local && (
           <p className="bg-bg-subtle mt-3 rounded-lg p-3">
             {view.dest.name} is only about {kmText(view.km)} away. If the driver stays with you and comes back in
@@ -118,7 +125,7 @@ export function TripEstimate({
           ))}
         </ul>
         {estimateNote(view) && <p className="text-fg-muted mt-2 text-[0.8125rem]">{estimateNote(view)}</p>}
-        {rail && rail.status !== 'off' && <TrainsHome rail={rail} view={view} city={city} dateField={dateField} />}
+        {rail && rail.status !== 'off' && <TrainsHome rail={rail} view={view} city={baseCityOf(city) ?? city} dateField={dateField} />}
         <div className="border-border mt-3 border-t pt-3">
           <p className="text-fg-subtle text-xs font-semibold tracking-wide uppercase">Not in this price</p>
           <ul className="text-fg-muted mt-1 list-disc pl-5 text-[0.8125rem]">

@@ -29,6 +29,9 @@ import {
   type TripKind,
   type TripPlan,
 } from './outstation';
+import { cities } from './content';
+import { CITY_CENTRES } from './geo';
+import { towns } from './local-seo';
 import { placeKm, placeLabel, placeStation, type Place } from './places';
 import { returnParts, waitHoursOf, type ReturnOption } from './rail';
 import { rupeeRange, rupees, settings, tripRules } from './settings';
@@ -44,6 +47,18 @@ export const destinationGroups = [
 ] as const;
 
 const isPickupCity = (city: string): city is PickupCity => (pickupCities as readonly string[]).includes(city);
+
+/**
+ * The pickup city whose drivers serve a booking city: the city itself, or a
+ * book-ahead town's (Korba → Bilaspur, lib/local-seo.ts). The driver's way
+ * home goes there. "Other place in Chhattisgarh" has none: priced on the call.
+ */
+export function baseCityOf(city: string): PickupCity | undefined {
+  if (isPickupCity(city)) return city;
+  const slug = towns.find((t) => t.bookAhead && t.name === city)?.servedFrom;
+  const name = cities.find((c) => c.slug === slug)?.name ?? '';
+  return isPickupCity(name) ? name : undefined;
+}
 
 export type TripView = {
   kind: TripKind;
@@ -107,28 +122,38 @@ export function tripFor(
   place?: Place,
 ): TripView {
   const kind = TRIP_PACKAGES[pkg];
+  const base = baseCityOf(city);
+  // A book-ahead town: distances from the town itself; the driver goes home to its base city.
+  const town = base && base !== city ? CITY_CENTRES[city] : undefined;
   const dest =
-    destId === PLACE && place && isPickupCity(city)
-      ? placeDestination(place, city)
+    destId === PLACE && place && base
+      ? placeDestination(place, base)
       : destId && destId !== ELSEWHERE && destId !== PLACE
         ? findDestination(destId)
         : undefined;
   // The pickup city itself (a place from the map: within 15 km of it — Bhilai for Durg, say, is not).
   const sameCity = Boolean(
-    dest && (destId === PLACE ? dest.fromRaipur.air < 15 : dest.name === city),
+    dest && (town ? airKm(town, dest) < 15 : destId === PLACE ? dest.fromRaipur.air < 15 : dest.name === city),
   );
   const start = parseStart(when);
   const startHour = start?.startHour ?? DEFAULT_START_HOUR;
   const when_ = { startHour, startKnown: Boolean(start), ...(start?.startDate && { startDate: start.startDate }) };
   const straight = nonstop && kind === 'one-way';
-  if (!dest || !isPickupCity(city) || sameCity) {
+  if (!dest || !base || sameCity) {
     const days = Math.min(60, Math.max(1, Math.floor(bookedDays) || 1));
     return { kind, dest, km: 0, minDays: 1, days, returnHours: 0, nonstop: straight, sameCity, ...when_ };
   }
   const fromMap = destId === PLACE && place ? place : undefined;
-  const km = fromMap ? placeKm(findDestination(city.toLowerCase())!, fromMap, settings.outstation.roadFactor) : roadKm(city, dest);
+  const townDest = town && !fromMap ? findDestination(city.toLowerCase().split('-')[0]!) : undefined; // Janjgir-Champa → janjgir
+  const km = town
+    ? townDest
+      ? roadKm(townDest, dest)
+      : placeKm(town, dest, settings.outstation.roadFactor)
+    : fromMap
+      ? placeKm(findDestination(base.toLowerCase())!, fromMap, settings.outstation.roadFactor)
+      : roadKm(base, dest);
   // A place from the map: the bus/train average home (busKmh, stationHours) until a train is found.
-  const homeHours = fromMap ? km / tripRules.busKmh : (homeTravelHours(dest, city) ?? 0);
+  const homeHours = fromMap ? km / tripRules.busKmh : (homeTravelHours(dest, base) ?? 0);
   const sd = start?.startDate;
   const weekday = sd ? new Date(Date.UTC(sd.y, sd.m - 1, sd.d)).getUTCDay() : undefined;
   const plan = planTrip(
@@ -136,7 +161,7 @@ export function tripFor(
     km,
     kind,
     bookedDays,
-    fromMap ? {} : homeWay(dest, city),
+    fromMap ? {} : homeWay(dest, base),
     { hour: startHour, ...(weekday !== undefined && { weekday }) },
     straight,
   );
@@ -270,12 +295,13 @@ export function railInput(view: TripView, city: string) {
   const p = view.plan;
   const start = startInstant(view);
   if (view.kind !== 'one-way' || !view.dest?.rail || !p || p.dropAt === undefined || start === undefined) return undefined;
-  if (!(pickupCities as readonly string[]).includes(city)) return undefined;
+  const base = baseCityOf(city);
+  if (!base) return undefined;
   const drop = start + Math.round(p.dropAt * 60) * 60_000;
   return {
     stations: [...view.dest.rail.stations],
     hubs: [...(view.dest.rail.hubs ?? [])],
-    home: pickupStations[city as PickupCity] as string,
+    home: pickupStations[base] as string,
     drop,
     ready: drop + Math.round(tripRules.stationHours * 60) * 60_000,
   };
@@ -306,6 +332,7 @@ export function wayHome(view: TripView): { wait: number; travel: number; total: 
  * is confirmed — the typical way home, labelled as such.
  */
 export function tripTimeline(view: TripView, city: string): { label: string; value: string }[] {
+  const home = baseCityOf(city) ?? city;
   const p = view.plan;
   if (!p || view.kind !== 'one-way' || p.dropAt === undefined || p.homeAt === undefined) return [];
   const at = (h: number) => atText(view, h);
@@ -337,13 +364,13 @@ export function tripTimeline(view: TripView, city: string): { label: string; val
           value: hmText((next.depart - l.arrive) / 60_000),
         });
     });
-    rows.push({ label: `Home in ${city}`, value: `${o.scheduled ? 'about ' : ''}${whenText(o.expectedArrive)}` });
+    rows.push({ label: `Home in ${home}`, value: `${o.scheduled ? 'about ' : ''}${whenText(o.expectedArrive)}` });
   } else {
     rows.push({
       label: 'Way home (typical time — no train confirmed)',
       value: view.home ? homeText(view.home) : 'bus or train',
     });
-    rows.push({ label: `Home in ${city}`, value: `about ${at(p.homeAt)}` });
+    rows.push({ label: `Home in ${home}`, value: `about ${at(p.homeAt)}` });
   }
   return rows;
 }
