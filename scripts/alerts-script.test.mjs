@@ -1300,6 +1300,31 @@ describe('job dispatch', () => {
     assert.equal(env.store.docs.get('offers/o1'), undefined);
   });
 
+  test('an open offer 2 hours past its job time is closed: no driver alert, one note to the office', () => {
+    confirm('s1');
+    env.ctx.autoOffers_();
+    env.pushes.length = 0;
+    env.telegram.length = 0;
+    const threeHoursAgoInIndia = new Date(Date.now() - 3 * 3600_000 + 330 * 60_000).toISOString().slice(0, 16);
+    env.store.docs.get('offers/s1').when = s(threeHoursAgoInIndia);
+    env.ctx.dispatchOffers_();
+    env.ctx.dispatchOffers_();
+    assert.equal(env.ctx.fromFields(env.store.docs.get('offers/s1')).status, 'withdrawn');
+    assert.equal(env.pushes.length, 0);
+    assert.equal(env.telegram.filter((t) => t.text.includes('time passed 2 hours ago')).length, 1);
+  });
+
+  test('pure: which open offers are too old', () => {
+    const { staleOffer } = env.ctx;
+    const now = Date.parse('2026-12-13T10:00:00Z'); // 3:30 pm in India
+    assert.equal(staleOffer({ when: '2026-12-13T13:29' }, now), true);
+    assert.equal(staleOffer({ when: '2026-12-13T13:31' }, now), false);
+    assert.equal(staleOffer({ when: '2026-11-30T13:40' }, now), true);
+    assert.equal(staleOffer({ when: '2026-12-14T09:00' }, now), false);
+    assert.equal(staleOffer({ when: '', createdAt: new Date(now - 3 * 3600_000) }, now), true);
+    assert.equal(staleOffer({ when: '', createdAt: new Date(now - 3600_000) }, now), false);
+  });
+
   test('any package with a price saved on the call goes out at that price', () => {
     confirm('q1', 'one-way-drop', { quote: { mapValue: { fields: { amount: n(2400) } } } });
     env.ctx.autoOffers_();

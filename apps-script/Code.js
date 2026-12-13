@@ -1481,6 +1481,15 @@ function driverVerify_(body, now) {
    write it), so the offer document keeps exactly the shape the rules check. */
 
 var DISPATCH = { firstWave: 3, wideAfterMs: 60 * 1000, alarmAfterMs: 4 * 60 * 1000, freshMs: 10 * 60 * 1000 };
+/** An open offer this long past its job time (an "as soon as possible" job: past its posting) is closed, never alerted. */
+var STALE_OFFER_MS = 2 * 60 * 60 * 1000;
+
+/** The job's time has passed by more than STALE_OFFER_MS: `when` is India time "2026-11-30T13:40" (compared as text), '' = as soon as possible. */
+function staleOffer(o, now) {
+  var when = String(o.when || '');
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(when)) return when.slice(0, 16) < istStamp(now - STALE_OFFER_MS);
+  return Boolean(o.createdAt) && now - o.createdAt.getTime() > STALE_OFFER_MS;
+}
 var AUTO_CUTS = [30, 25, 20];
 /** Long trips (outstation, one-way drop): DriveBuddy's cut starts at 35% and drops 5% a step, to 25%, while nobody takes it. */
 var LONG_TRIP_CUTS = [35, 30, 25];
@@ -2007,6 +2016,18 @@ function dispatchOffers_() {
   var cashLimit = Object.keys(quality).some(function (k) { return Number(quality[k].owed) > 0; }) ? siteCashLimit_() : 0;
   offers.forEach(function (row) {
     var o = row.data;
+    // Nobody took it and its time is long gone: close it, so no driver is alerted for an old job, and tell the office once.
+    if (staleOffer(o, now)) {
+      fsCommit_([{
+        update: { name: docName_('offers/' + row.id), fields: toFields({ status: 'withdrawn', updatedAt: new Date(now) }) },
+        updateMask: { fieldPaths: ['status', 'updatedAt'] },
+        currentDocument: { exists: true },
+      }]);
+      try {
+        sendTelegram_({ text: '⌛ Nobody took ' + escapeHtml(o.ref || 'a job') + ' (' + escapeHtml(PACKAGE_NAMES[o.package] || o.package || '') + ', ' + escapeHtml(o.when ? formatWhen(o.when) : 'as soon as possible') + ') and its time passed 2 hours ago, so drivers no longer see it. Assign a driver or offer it again in /admin.' });
+      } catch (err) { console.warn('stale offer telegram: ' + err); }
+      return;
+    }
     var alert = fsGet_('offerAlerts/' + row.id);
     // An automatic offer nobody has taken: the driver earns more each step, and everyone hears again —
     // a rate-card offer by RATE_RAISE.step on his rate (up to RATE_RAISE.max), others a lower cut.
@@ -6044,7 +6065,7 @@ if (typeof module !== 'undefined') {
     parseTrainQueries: parseTrainQueries, railTrain: railTrain, railResult: railResult, istDay: istDay, dayPlus: dayPlus,
     estimateOf: estimateOf,
     instantConfirmable: instantConfirmable, localBillOf: localBillOf, LOCAL_BASE_HOURS: LOCAL_BASE_HOURS, NEARBY_CITIES: NEARBY_CITIES,
-    tapsPrint: tapsPrint, ZONES: ZONES, zoneOf: zoneOf, LOCAL_GRACE_MIN: LOCAL_GRACE_MIN, usedHours: usedHours, RATE_RAISE: RATE_RAISE, driverRatesOf: driverRatesOf, rateCardPayOf: rateCardPayOf, rateRaiseAt: rateRaiseAt, nearKmOf: nearKmOf, driveOf: driveOf, dropHoursOf: dropHoursOf, wholeTimePay: wholeTimePay, DRIVE_DEFAULT: DRIVE_DEFAULT,
+    tapsPrint: tapsPrint, ZONES: ZONES, zoneOf: zoneOf, staleOffer: staleOffer, LOCAL_GRACE_MIN: LOCAL_GRACE_MIN, usedHours: usedHours, RATE_RAISE: RATE_RAISE, driverRatesOf: driverRatesOf, rateCardPayOf: rateCardPayOf, rateRaiseAt: rateRaiseAt, nearKmOf: nearKmOf, driveOf: driveOf, dropHoursOf: dropHoursOf, wholeTimePay: wholeTimePay, DRIVE_DEFAULT: DRIVE_DEFAULT,
     parseConfirmCallback: parseConfirmCallback, shortWhen: shortWhen, confirmedFor: confirmedFor,
     UPI_ID_RE: UPI_ID_RE, upiIdOf: upiIdOf, upiPayUrl: upiPayUrl, payoutGroups: payoutGroups, cashLimitOf: cashLimitOf, overCashLimit: overCashLimit,
     ONE_WAY_DEFAULT: ONE_WAY_DEFAULT, TRAINS_DEFAULT: TRAINS_DEFAULT, PICKUP_STATIONS: PICKUP_STATIONS, RENAMED_STATIONS: RENAMED_STATIONS,
