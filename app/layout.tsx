@@ -70,6 +70,8 @@ export const metadata: Metadata = {
     'call driver Bilaspur',
   ],
   category: 'Transportation',
+  // Links to other sites carry only "thedrivebuddy.in", never the page or its query.
+  referrer: 'strict-origin-when-cross-origin',
   formatDetection: { telephone: true, address: false, email: true },
   robots: {
     index: true,
@@ -101,6 +103,37 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * GitHub Pages sends no security headers, so each page sets what a meta tag can
+ * (docs/security.md). Scripts and frames only from this site and the Google
+ * services the site uses: Firebase login and database, reCAPTCHA (phone code,
+ * App Check), the alerts robot (script.google.com). 'unsafe-inline' is needed
+ * by Next's own inline page data. A new outside service must be added here, or
+ * the browser blocks it (the console says so).
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.google.com https://www.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://www.google.com",
+  'frame-src https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com',
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+/**
+ * No other site may show these pages inside a frame (a fake page laid over the
+ * admin's buttons): a framed page stays invisible, and asks to take over the
+ * window (browsers may refuse that part).
+ */
+const FRAME_GUARD =
+  "if (window.top !== window.self) { var s = document.createElement('style'); s.textContent = 'html { visibility: hidden !important; }'; document.head.appendChild(s); try { window.top.location.replace(window.location.href); } catch (e) {} }";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     /* data-scroll-behavior tells Next the smooth scroll in globals.css is
@@ -110,6 +143,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${jakarta.variable}`}
     >
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content={CSP} />
+        <script dangerouslySetInnerHTML={{ __html: FRAME_GUARD }} />
+      </head>
       <body>
         <a href="#main" className="sr-only-focusable bg-accent text-ink top-3 left-3 z-50 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-md">
           Skip to content
