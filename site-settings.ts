@@ -231,6 +231,17 @@ export const settings = {
     standInPerDay: 900, //                  Basic only (free on Premium)
     replacementDays: 1, //                  a new driver within this many days
   },
+
+  /* --------------------------------------------------- driving lessons -----
+     The Driving lessons page (/driving-lessons/): a DriveBuddy trainer teaches
+     in the customer's own car, one lesson a day. */
+  lessons: {
+    basic: 4000, //          Basic course: price
+    basicDays: 10, //        … and its number of daily lessons
+    advanced: 5000, //       Advanced course (basic to advanced): price
+    advancedDays: 15, //     … and its number of daily lessons
+    hoursPerLesson: 1, //    length of each daily lesson
+  },
   /* -------------------------------------------------------- mobile app -----
      The DriveBuddy app on customers' phones reads these (with the prices and
      numbers above) from thedrivebuddy.in/app-config.json.

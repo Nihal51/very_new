@@ -60,6 +60,10 @@ export default function ServicesPage() {
           <Link href="/new-car-driver/" className="text-accent-text font-semibold underline underline-offset-2">
             We bring it home from the showroom and drive it for you
           </Link>
+          . Want to learn yourself?{' '}
+          <Link href="/driving-lessons/" className="text-accent-text font-semibold underline underline-offset-2">
+            Driving lessons in your own car
+          </Link>
           .
         </p>
       </Section>

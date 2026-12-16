@@ -124,6 +124,14 @@ export type SiteSettings = {
     standInPerDay: number;
     replacementDays: number;
   };
+  /** Driving lessons in the customer's own car (/driving-lessons/). */
+  lessons: {
+    basic: number;
+    basicDays: number;
+    advanced: number;
+    advancedDays: number;
+    hoursPerLesson: number;
+  };
   /** The DriveBuddy mobile app (Nihal51/drivebuddy-mobile), via /app-config.json. */
   app: {
     /** Installed apps older than this show "Please update". Format 1.0.0. */
@@ -330,6 +338,14 @@ export function checkSettings(s: SiteSettings, driverCosts?: string): SiteSettin
   price('monthly.standInPerDay', s.monthly.standInPerDay);
   count('monthly.replacementDays', s.monthly.replacementDays, 30);
   if (s.monthly.replacementDays < 1) problems.push('monthly.replacementDays must be at least 1');
+
+  price('lessons.basic', s.lessons.basic);
+  price('lessons.advanced', s.lessons.advanced);
+  count('lessons.basicDays', s.lessons.basicDays, 60);
+  count('lessons.advancedDays', s.lessons.advancedDays, 60);
+  count('lessons.hoursPerLesson', s.lessons.hoursPerLesson, 4);
+  if (s.lessons.advancedDays <= s.lessons.basicDays)
+    problems.push('lessons.advancedDays should be more days than lessons.basicDays');
 
   price('partners.monthlyCustomer', s.partners.monthlyCustomer);
   count('partners.commissionPercent', s.partners.commissionPercent, 30);

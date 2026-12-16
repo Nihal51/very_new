@@ -115,6 +115,9 @@ export const priceText = {
     Math.round((p.fullDay.to * settings.partners.commissionPercent) / 100),
   ),
   partnerDiscount: rupees(settings.partners.joiningDiscount),
+  /** Driving lesson courses (/driving-lessons/). */
+  lessonsBasic: rupees(settings.lessons.basic),
+  lessonsAdvanced: rupees(settings.lessons.advanced),
 } as const;
 
 /** Whole-rupee bounds of everything sold at a listed price, for JSON-LD priceRange/minPrice. */

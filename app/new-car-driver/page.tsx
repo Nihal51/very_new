@@ -100,7 +100,7 @@ const faqs = [
   },
   {
     q: 'Do you teach driving?',
-    a: 'No — we are drivers, not a driving school. Learn at a licensed driving school; until you are confident on the road, our driver takes you wherever you need to go.',
+    a: 'Yes — a DriveBuddy trainer can teach you in your new car, one lesson a day, once you have a learner’s licence. See Driving lessons (thedrivebuddy.in/driving-lessons). Until you are confident, our driver takes you wherever you need to go.',
   },
   {
     q: 'Will he drive my new car carefully?',
