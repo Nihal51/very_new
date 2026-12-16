@@ -3,7 +3,7 @@
  * data is reviewable in one place, and every page emits a consistent graph.
  */
 
-import { priceBounds } from './settings';
+import { priceBounds, settings } from './settings';
 import { site, socialProfiles } from './site';
 import { cities, faqs, plans, services } from './content';
 
@@ -127,10 +127,16 @@ export function localBusinessSchema() {
        Profile instead: see docs/google-business-profile.md. The testimonials stay
        visible on the page as ordinary copy; they are just not marked up as
        machine-readable reviews. */
-    makesOffer: services.map((s) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: s.title, description: s.short },
-    })),
+    makesOffer: [
+      ...services.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: s.title, description: s.short },
+      })),
+      {
+        '@type': 'Offer',
+        itemOffered: { '@id': `${abs('/driving-lessons/')}#service` },
+      },
+    ],
     sameAs: [`https://wa.me/${site.whatsapp}`, ...socialProfiles],
   };
 }
@@ -535,6 +541,45 @@ export function oneWayDropSchema({ from }: { from: number }) {
         priceCurrency: 'INR',
       },
       availability: 'https://schema.org/InStock',
+    },
+  };
+}
+
+/** The /driving-lessons/ page: car driving lessons in the learner's own car, two courses at fixed prices. */
+export function drivingLessonsSchema() {
+  const l = settings.lessons;
+  const course = (name: string, price: number, days: number, description: string) => ({
+    '@type': 'Offer',
+    name: `${name} driving course (${days} days)`,
+    price: String(price),
+    priceCurrency: 'INR',
+    availability: 'https://schema.org/InStock',
+    url: abs('/driving-lessons/'),
+    itemOffered: {
+      '@type': 'Service',
+      name: `${name} car driving course, ${days} daily lessons`,
+      description,
+    },
+  });
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${abs('/driving-lessons/')}#service`,
+    name: 'Car driving lessons in your own car',
+    serviceType: 'Driving school',
+    description:
+      'A licensed DriveBuddy trainer teaches you to drive in your own car, at your home, one lesson a day: a Basic course from the first drive to city traffic, or an Advanced course that adds night and highway driving.',
+    url: abs('/driving-lessons/'),
+    provider: { '@id': ORG_ID },
+    areaServed: SERVICE_AREA,
+    audience: { '@type': 'Audience', audienceType: 'Learner drivers and new drivers with a learner’s or driving licence' },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Driving lesson courses',
+      itemListElement: [
+        course('Basic', l.basic, l.basicDays, 'Car controls, gears, turning, slopes, parking, reversing and city traffic.'),
+        course('Advanced', l.advanced, l.advancedDays, 'Everything in Basic, plus peak-hour traffic, tight parking, night driving, highway driving and emergencies.'),
+      ],
     },
   };
 }

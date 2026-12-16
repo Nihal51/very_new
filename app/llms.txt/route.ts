@@ -10,7 +10,7 @@ import {
 } from '@/lib/content';
 import { cityHi } from '@/lib/content-hi';
 import { placePath, towns } from '@/lib/local-seo';
-import { priceText } from '@/lib/settings';
+import { priceText, settings } from '@/lib/settings';
 import { formatPhone, site } from '@/lib/site';
 
 /**
@@ -87,6 +87,7 @@ function body(): string {
     '## Key pages',
     '',
     `- [Book a driver](${url('/book/')})`,
+    `- [Driving lessons in your own car](${url('/driving-lessons/')}): a licensed DriveBuddy trainer teaches at your home, one lesson a day; Basic ${settings.lessons.basicDays} days ${priceText.lessonsBasic}, Advanced ${settings.lessons.advancedDays} days ${priceText.lessonsAdvanced}`,
     `- [Become a partner](${url('/partners/')}): showrooms, hospitals, wedding planners, hotels and housing societies that send customers`,
     `- [Pricing](${url('/pricing/')})`,
     `- [About ${site.name}](${url('/about/')})`,

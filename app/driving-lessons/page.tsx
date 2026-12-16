@@ -9,7 +9,7 @@ import { ButtonAnchor } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Section } from '@/components/ui/Section';
 import { CheckIcon, PhoneIcon, WhatsappIcon } from '@/components/icons';
-import { breadcrumbSchema, faqSchema } from '@/lib/schema';
+import { breadcrumbSchema, drivingLessonsSchema, faqSchema } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
 import { priceText, settings } from '@/lib/settings';
 import { formatPhone, site, telHref, waHref } from '@/lib/site';
@@ -29,8 +29,8 @@ const ask = (course: string) =>
   `Hi DriveBuddy, I want driving lessons in my own car: the ${course} course.\nLearner's name:\nLicence: learner's / full\nCar: manual / automatic, model:\nArea:\nStart date and daily time:`;
 
 export const metadata: Metadata = pageMeta({
-  title: 'Driving Lessons in Your Own Car in Raipur',
-  description: `Learn to drive in your own car: a verified DriveBuddy trainer comes to you, one lesson a day. Basic ${l.basicDays} days ${priceText.lessonsBasic}, Advanced ${l.advancedDays} days ${priceText.lessonsAdvanced}.`,
+  title: 'Car Driving Classes in Raipur, in Your Own Car',
+  description: `Car driving lessons at home in Raipur: a licensed DriveBuddy trainer teaches in your own car. Basic ${l.basicDays} days ${priceText.lessonsBasic}, Advanced ${l.advancedDays} days ${priceText.lessonsAdvanced}.`,
   path: '/driving-lessons/',
 });
 
@@ -84,6 +84,10 @@ const why = [
 
 const faqs = [
   {
+    q: 'Is DriveBuddy a driving school in Raipur?',
+    a: `Yes. DriveBuddy runs licensed car driving classes in Raipur, taught at your home in your own car: the trainer comes to you every day. Choose the Basic course (${l.basicDays} days, ${priceText.lessonsBasic}) or Advanced (${l.advancedDays} days, ${priceText.lessonsAdvanced}).`,
+  },
+  {
     q: 'Do I need a licence to start?',
     a: 'Yes, at least a learner’s licence. A learner drives with an “L” plate on the car and the trainer in the seat beside them, as the law requires. We do not teach anyone without a licence.',
   },
@@ -117,8 +121,8 @@ export default function DrivingLessonsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Driving lessons"
-        title="Learn to drive in your own car, with a DriveBuddy trainer"
+        eyebrow="Driving school in Raipur"
+        title="Car driving lessons in Raipur, in your own car"
         lede={`A patient, verified trainer comes to you and teaches in the car you will actually drive, ${hours} a day. Basic course ${l.basicDays} days, Advanced ${l.advancedDays} days.`}
         trail={trail}
         actions={
@@ -217,6 +221,7 @@ export default function DrivingLessonsPage() {
         lede="WhatsApp or call us with the learner’s licence and car, and we fix your trainer and daily time."
       />
 
+      <JsonLd data={drivingLessonsSchema()} />
       <JsonLd data={faqSchema(faqs)} />
       <JsonLd data={breadcrumbSchema(trail)} />
     </>
