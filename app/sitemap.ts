@@ -37,6 +37,9 @@ const CORE: ReadonlyArray<Pick<Entry, 'url' | 'changeFrequency' | 'priority'>> =
   { url: '/terms/', changeFrequency: 'yearly', priority: 0.3 },
 ];
 
+/** English pages in CORE that have a Hindi twin. */
+const HINDI_TWIN: Record<string, string> = { '/': '/hi/', '/driving-lessons/': '/hi/driving-lessons/' };
+
 /** hreflang for an English/Hindi pair — the same block on both entries. */
 const pair = (en: string, hi: string): Entry['alternates'] => ({
   languages: { 'en-IN': `${site.url}${en}`, 'hi-IN': `${site.url}${hi}` },
@@ -47,7 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...entry,
     url: `${site.url}${entry.url}`,
     lastModified: LAST_MODIFIED,
-    ...(entry.url === '/' && { alternates: pair('/', '/hi/') }),
+    ...(entry.url in HINDI_TWIN && { alternates: pair(entry.url, HINDI_TWIN[entry.url] ?? '') }),
   }));
 
   const cityPages: Entry[] = cities.map((city) => ({
@@ -74,6 +77,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.9,
       alternates: pair('/', '/hi/'),
+    },
+    {
+      url: `${site.url}/hi/driving-lessons/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+      alternates: pair('/driving-lessons/', '/hi/driving-lessons/'),
     },
     ...cities.map(
       (city): Entry => ({

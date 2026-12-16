@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { LanguageLink } from '@/components/hi/HindiBlocks';
 import { JsonLd } from '@/components/JsonLd';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { PageHero } from '@/components/sections/PageHero';
@@ -32,6 +33,7 @@ export const metadata: Metadata = pageMeta({
   title: 'Car Driving Classes in Raipur, in Your Own Car',
   description: `Car driving lessons at home in Raipur: a licensed DriveBuddy trainer teaches in your own car. Basic ${l.basicDays} days ${priceText.lessonsBasic}, Advanced ${l.advancedDays} days ${priceText.lessonsAdvanced}.`,
   path: '/driving-lessons/',
+  languages: { en: '/driving-lessons/', hi: '/hi/driving-lessons/' },
 });
 
 const courses = [
@@ -210,6 +212,7 @@ export default function DrivingLessonsPage() {
           </Link>{' '}
           by the hour, the day or the month.
         </p>
+        <LanguageLink href="/hi/driving-lessons/" lang="hi" label="हिंदी में पढ़ें" className="mt-6" />
       </Section>
 
       <Section id="faq" eyebrow="Questions" title="Driving lessons, answered">
