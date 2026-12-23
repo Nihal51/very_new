@@ -2289,13 +2289,13 @@ var AUTO_PUSH_TEXT = {
     reminder: function (c) { return { title: 'Your driver is coming', body: 'Your driver ' + c.driver + ' arrives at ' + c.time + '.' }; },
     still: function () { return { title: 'Still finding your driver', body: 'Still finding your driver — we\'ll call you if it takes longer.' }; },
     review: function (c) { return { title: 'How was your driver?', body: 'How was your driver? Rate ' + c.driver + ' — tap to give 1 to 5 stars.' }; },
-    thanks: function (c) { return { title: 'Thank you!', body: 'Glad ' + c.driver + ' drove well. Would you say so on Google? Tap to write a review.' }; },
+    thanks: function (c) { return { title: 'Thank you!', body: 'Would you share your experience with ' + c.driver + ' on Google too? Tap, pick your stars, press Post.' }; },
   },
   hi: {
     reminder: function (c) { return { title: 'आपका ड्राइवर आ रहा है', body: 'आपके ड्राइवर ' + c.driver + ' ' + c.time + ' पर पहुँचेंगे।' }; },
     still: function () { return { title: 'ड्राइवर ढूँढ रहे हैं', body: 'अभी भी आपका ड्राइवर ढूँढ रहे हैं — देर हुई तो हम आपको कॉल करेंगे।' }; },
     review: function (c) { return { title: 'ड्राइवर कैसे थे?', body: c.driver + ' को रेटिंग दें — 1 से 5 स्टार, टैप करें।' }; },
-    thanks: function (c) { return { title: 'धन्यवाद!', body: 'खुशी है कि ' + c.driver + ' के साथ सफ़र अच्छा रहा। Google पर रिव्यू लिखेंगे? टैप करें।' }; },
+    thanks: function (c) { return { title: 'धन्यवाद!', body: 'क्या Google पर भी ' + c.driver + ' के साथ अपना अनुभव बताएँगे? टैप करें, स्टार चुनें और Post दबाएँ।' }; },
   },
 };
 
@@ -3632,7 +3632,8 @@ function processRatingsStep_() {
 /**
  * New ratings: each driver's average and count worked out again from all his
  * ratings (exact, never drifting); Telegram once when a driver falls below
- * LOW_RATING; a 5-star customer gets the Google review link.
+ * LOW_RATING; every customer who rates gets the Google review link, whatever
+ * the stars: Google does not allow asking only the happy ones.
  */
 function processRatings_(rows) {
   var ids = {};
@@ -3662,12 +3663,12 @@ function processRatings_(rows) {
   });
   props.setProperty('lowRatingAlerted', JSON.stringify(low));
 
-  var fives = rows.filter(function (r) { return r.data.stars === 5 && r.data.customerUid; });
-  if (!fives.length) return;
+  var rated = rows.filter(function (r) { return r.data.customerUid; });
+  if (!rated.length) return;
   var cfg = siteConfig_();
   var url = cfg && cfg.google && (cfg.google.writeReview || cfg.google.profile);
   if (!url) return;
-  fives.forEach(function (r) {
+  rated.forEach(function (r) {
     var driver = names[r.data.driverId] || '';
     pushToCustomer_(r.data.customerUid, function (lang, token) {
       return autoPush('thanks', { id: r.id, language: lang, token: token, driver: driver, url: url });

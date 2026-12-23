@@ -2310,7 +2310,7 @@ describe('automation', () => {
     const rate = (id, stars, extra = {}) =>
       put(`ratings/${id}`, { stars, comment: '', driverId: 'd1', customerUid: 'u1', at: ago(MIN), ...extra });
 
-    test("ratings make the driver's average and count; 5 stars → the Google review link", () => {
+    test("ratings make the driver's average and count; then the Google review link", () => {
       device('u1', 'p1', 'ExponentPushToken[customer0001]');
       rate('old1', 4, { at: ago(86_400_000) });
       rate('old2', 3, { at: ago(86_400_000) });
@@ -2329,7 +2329,9 @@ describe('automation', () => {
     test('below 3.5 with 5+ ratings: Telegram asks once — never paused by itself', () => {
       [3, 3, 4, 3, 3].forEach((n, i) => rate(`o${i}`, n, { at: ago(86_400_000) }));
       rate('b9', 3);
+      device('u1', 'p1', 'ExponentPushToken[customer0001]');
       env.ctx.processRatingsStep_();
+      assert.equal(env.pushes.filter((p) => p.title === 'Thank you!').length, 1, 'asked for a Google review at 3 stars too');
       const asks = env.telegram.filter((m) => /rating is/.test(m.text));
       assert.equal(asks.length, 1);
       assert.equal(asks[0].text, "⚠️ Raju Sahu's rating is 3.2 (6 ratings) — pause him in /admin?");
