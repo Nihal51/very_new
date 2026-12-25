@@ -1,6 +1,5 @@
 import { BookingForm } from '@/components/BookingForm';
 import { Card } from '@/components/ui/Card';
-import { Container } from '@/components/ui/Section';
 import { NoAlcoholIcon, ShieldIcon, WalletIcon } from '@/components/icons';
 import { bookingText } from '@/lib/booking-text';
 import type { Lang } from '@/lib/when';
@@ -27,29 +26,15 @@ const words = {
 };
 const icons = [ShieldIcon, NoAlcoholIcon, WalletIcon];
 
-/**
- * /book/ and /hi/book/: a short black band with the title, then the form at
- * once. On a phone the first question must be on the first screen.
- */
+/** /book/ and /hi/book/: on a phone the form is the whole first screen; what happens next is below it (beside it on a computer). */
 export function BookingPage({ lang = 'en' }: { lang?: Lang }) {
-  const { heading, lede } = bookingText[lang];
   return (
-    <>
-      <div className="bg-ink text-fg-inverse pt-6 pb-20 sm:pt-12">
-        <Container>
-          <h1 className="text-display-md">
-            {heading[0]} <span className="text-accent">{heading[1]}</span>
-          </h1>
-          <p className="mt-2 text-[0.9375rem] text-white/75 sm:text-lg">{lede}</p>
-        </Container>
+    <div className="lg:bg-bg-subtle lg:container-page lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14 lg:py-14">
+      <BookingForm lang={lang} page headingLevel="h1" title={bookingText[lang].heading} />
+      <div className="bg-bg-subtle px-5 py-12 lg:bg-transparent lg:p-0">
+        <Steps lang={lang} />
       </div>
-      <div className="bg-bg-subtle pb-14 lg:pb-20">
-        <Container className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-start lg:gap-14">
-          <BookingForm lang={lang} sticky className="-mt-14" />
-          <Steps lang={lang} />
-        </Container>
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -57,7 +42,7 @@ export function BookingPage({ lang = 'en' }: { lang?: Lang }) {
 function Steps({ lang }: { lang: Lang }) {
   const t = words[lang];
   return (
-    <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:pt-10">
+    <div className="flex flex-col gap-6 lg:sticky lg:top-24">
       <Card>
         <h2 className="font-display text-lg font-semibold">{t.title}</h2>
         <ol className="mt-5 flex flex-col gap-5">

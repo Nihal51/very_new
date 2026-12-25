@@ -9,6 +9,7 @@ import { destinations, findDestination, pickupCities, roadKm, type PickupCity } 
 import { PLACES_PATH, parsePlaces, placeIndex, placeKm, placeLabel, searchPlaces, type Place, type PlaceEntry } from '@/lib/places';
 import { settings } from '@/lib/settings';
 import { asset } from '@/lib/site';
+import type { Lang } from '@/lib/when';
 import { ELSEWHERE, PLACE } from '@/lib/trip';
 
 /** What the box holds: one of ours (its id), a place from the list (PLACE + the place), a typed place (ELSEWHERE + the text), or ''. */
@@ -43,11 +44,11 @@ export async function findPlaceByLabel(label: string): Promise<Place | undefined
 const isPickup = (city: string): city is PickupCity => (pickupCities as readonly string[]).includes(city);
 
 /** "Prayagraj, Uttar Pradesh · about 590 km" — km from the pickup city (ours: measured; others: from the map). */
-function optionText(e: PlaceEntry, city: string): { title: string; km: string } {
-  const title = e.state ? `${e.name}, ${e.state}` : e.name;
+function optionText(e: PlaceEntry, city: string, lang: Lang): { title: string; km: string } {
+  const title = lang === 'hi' && e.dest ? e.dest.nameHi : e.state ? `${e.name}, ${e.state}` : e.name;
   if (!isPickup(city)) return { title, km: '' };
   const km = e.dest ? roadKm(city, e.dest) : e.place ? placeKm(findDestination(city.toLowerCase())!, e.place, settings.outstation.roadFactor) : 0;
-  return { title, km: km > 0 ? `about ${new Intl.NumberFormat('en-IN').format(km)} km` : '' };
+  return { title, km: km > 0 ? `${lang === 'hi' ? 'करीब' : 'about'} ${new Intl.NumberFormat('en-IN').format(km)} km` : '' };
 }
 
 /** The text the box shows for a value. */
@@ -75,6 +76,7 @@ export function PlacePicker({
   onChange,
   onBlur,
   placeholder = 'Type a city, town or state',
+  lang = 'en',
 }: {
   field: FieldControlProps;
   city: string;
@@ -82,6 +84,7 @@ export function PlacePicker({
   onChange: (v: PlaceValue) => void;
   onBlur?: () => void;
   placeholder?: string;
+  lang?: Lang;
 }) {
   const uid = useId();
   const listId = `${field.id}-list`;
@@ -116,7 +119,12 @@ export function PlacePicker({
   // Typing: the matches; an empty box (or the chosen place itself): our destinations to browse.
   const query = text.trim() === shown ? '' : text.trim();
   const options: Option[] = useMemo(() => {
-    const found = query.length >= 2 ? searchPlaces(index, query, 20) : index.filter((e) => e.dest);
+    const found =
+      query.length < 2
+        ? index.filter((e) => e.dest)
+        : /[\u0900-\u097f]/.test(query) // typed in Hindi: our own destinations have Hindi names
+          ? index.filter((e) => e.dest?.nameHi.includes(query))
+          : searchPlaces(index, query, 20);
     const list: Option[] = found.map((e) => ({ key: e.dest ? `d:${e.dest.id}` : `p:${e.name}:${e.state}:${e.lat}`, entry: e }));
     if (query.length >= 2) list.push({ key: 'other', other: query.slice(0, 60) });
     return list;
@@ -228,7 +236,7 @@ export function PlacePicker({
         className="border-border bg-bg absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-xl border p-1 shadow-lg"
       >
         {options.map((o, i) => {
-          const t = o.entry ? optionText(o.entry, city) : undefined;
+          const t = o.entry ? optionText(o.entry, city, lang) : undefined;
           return (
             <li
               key={o.key}
@@ -240,22 +248,19 @@ export function PlacePicker({
               onClick={() => pick(o)}
               onMouseMove={() => active !== i && setActive(i)}
               className={cn(
-                'flex min-h-11 cursor-pointer flex-col justify-center rounded-lg px-3 py-1.5 text-sm',
+                'flex min-h-12 cursor-pointer flex-col justify-center rounded-lg px-3 py-1.5',
                 i === active ? 'bg-accent-subtle' : 'hover:bg-surface',
               )}
             >
               {t ? (
                 <>
-                  <span className="font-medium">
-                    {t.title}
-                    {o.entry?.dest && <span className="text-fg-subtle ml-1.5 text-xs font-normal">our route</span>}
-                  </span>
-                  {t.km && <span className="text-fg-subtle text-xs">{t.km}</span>}
+                  <span className="font-medium">{t.title}</span>
+                  {t.km && <span className="text-fg-subtle text-sm">{t.km}</span>}
                 </>
               ) : (
                 <>
-                  <span className="font-medium">Somewhere else: “{o.other}”</span>
-                  <span className="text-fg-subtle text-xs">We work out the distance and the price on the call</span>
+                  <span className="font-medium">{lang === 'hi' ? 'दूसरी जगह' : 'Somewhere else'}: “{o.other}”</span>
+                  <span className="text-fg-subtle text-sm">{lang === 'hi' ? 'कीमत कॉल पर बताएँगे' : 'We tell you the price on the call'}</span>
                 </>
               )}
             </li>
@@ -265,10 +270,9 @@ export function PlacePicker({
       <p className="sr-only" aria-live="polite" id={`${uid}-live`}>
         {live}
       </p>
-      <p className="text-fg-subtle mt-1 text-[0.6875rem]">
-        Places: GeoNames (CC BY 4.0) · Stations: datameet (CC0)
-        {status === 'failed' ? ' · the list of all India could not load — our destinations and “somewhere else” still work' : ''}
-      </p>
+      {status === 'failed' && (
+        <p className="text-fg-subtle mt-1 text-sm">The list of all India could not load. Our destinations and “somewhere else” still work.</p>
+      )}
     </div>
   );
 }

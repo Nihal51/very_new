@@ -44,6 +44,9 @@ export type SiteSettings = {
     outstation: Range;
     /** Cheaper days for places closer by: one-way road km from the pickup city, nearest first (the first: same-day drops). */
     outstationNear: readonly NearRate[];
+    /** Added once to a local package when any of its time is between 8 PM and 6 AM. */
+    nightExtra: number;
+    /** oneHour + nightExtra (checked). */
     nightFrom: number;
     /** Each hour a local job runs over its package (the automatic bill from the Driver app's taps). */
     localExtraHour: number;
@@ -237,7 +240,9 @@ export function checkSettings(s: SiteSettings, driverCosts?: string): SiteSettin
     if (t.from > s.prices.outstation.from || t.to > s.prices.outstation.to)
       problems.push(`${name} (${t.from}–${t.to}) must not cost more than prices.outstation (${s.prices.outstation.from}–${s.prices.outstation.to})`);
   });
-  price('prices.nightFrom', s.prices.nightFrom);
+  price('prices.nightExtra', s.prices.nightExtra);
+  if (s.prices.nightFrom !== s.prices.oneHour + s.prices.nightExtra)
+    problems.push(`prices.nightFrom must be oneHour + nightExtra (${s.prices.oneHour + s.prices.nightExtra})`);
   price('prices.localExtraHour', s.prices.localExtraHour);
   if (s.prices.localExtraHour > s.prices.threeHours)
     problems.push('prices.localExtraHour (one hour over a package) should not cost more than the 3-hour package — is a 0 too many?');

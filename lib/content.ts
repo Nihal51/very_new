@@ -229,14 +229,14 @@ export const services: Service[] = [
     icon: 'moon',
     title: 'Night Safety Driver',
     short: 'Verified late-night travel for women, families and office returns.',
-    body: `A dedicated night shift from 8 PM to 6 AM, starting from ${priceText.nightFrom}. Every night driver is police-verified and breath-tested before the shift starts, so a late finish at the office never has to mean an unsafe ride home.`,
+    body: `A driver at any hour of the night. When any part of your booking is between 8 PM and 6 AM, ${priceText.nightExtra} is added once to the normal price. Every night driver is police-verified and breath-tested before the shift starts, so a late finish at the office never has to mean an unsafe ride home.`,
     heading: 'Night driver service, 8 PM to 6 AM',
     metaTitle: 'Night Driver Service, 8 PM to 6 AM',
     metaDescription:
-      `Book a verified night driver from 8 PM to 6 AM in Raipur, Bhilai, Durg and Bilaspur — a safe ride home for women, families and late shifts, from ${priceText.nightFrom}.`,
+      `Book a verified night driver from 8 PM to 6 AM in Raipur, Bhilai, Durg and Bilaspur — a safe ride home for women, families and late shifts. ${priceText.nightExtra} extra at night.`,
     badge: 'Popular choice',
     includes: [
-      `From ${priceText.nightFrom} for the 8 PM – 6 AM window`,
+      `Normal price + ${priceText.nightExtra} between 8 PM and 6 AM`,
       'Breathalyser check before every shift',
       'Driver details shared before arrival',
       'Preferred by women travelling alone',
@@ -500,9 +500,9 @@ export const plans: Plan[] = [
 /** Rates that do not fit the card grid. */
 export const extraRates = [
   {
-    label: 'Night driver',
-    detail: '8 PM – 6 AM',
-    price: `from ${priceText.nightFrom}`,
+    label: 'Night charge',
+    detail: 'Added once to 1, 3, 8 or 12 hours when any part of the booking is between 8 PM and 6 AM',
+    price: `+ ${priceText.nightExtra}`,
   },
   {
     label: 'Hospital / emergency',
@@ -534,10 +534,9 @@ export const extraRates = [
 /* --------------------------------------------------------------- packages  */
 
 /** Options shown in the booking form's package select. Values are stored in Firestore. */
-/** The booking form's package for a service page (the personal driver is sold by the hour: he chooses there). */
+/** The booking form's package for a service page (the personal and the night driver are sold by the hour: he chooses there). */
 export const servicePackage: Record<string, string> = {
   'medical-transport': 'medical-emergency',
-  'night-safety-driver': 'night-driver',
   'airport-outstation': 'outstation',
   'monthly-driver': 'monthly-basic',
   'wedding-event-driver': 'wedding-event',
@@ -553,7 +552,7 @@ export const bookingPackages = [
   { value: 'local-full-day', label: `Local Full Day, 8 hrs — ${priceText.fullDay}` },
   { value: 'local-12-hours', label: `12 Hours in the City — ${priceText.twelveHours}` },
   { value: 'outstation', label: `Outstation Trip — ${priceText.outstationSpan} a day, by distance` },
-  { value: 'night-driver', label: `Night Driver, 8 PM – 6 AM — from ${priceText.nightFrom}` },
+  { value: 'night-driver', label: `Night Driver, 8 PM – 6 AM — normal price + ${priceText.nightExtra}` },
   { value: 'medical-emergency', label: 'Hospital / Emergency — priority' },
   { value: 'monthly-basic', label: `Monthly Driver, Basic plan — ${priceText.basic} a month` },
   { value: 'monthly-premium', label: `Monthly Driver, Premium plan — ${priceText.premium} a month` },
@@ -820,7 +819,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'How much does it cost to hire a driver?',
-    a: `DriveBuddy charges ${priceText.oneHour} for one hour, ${priceText.threeHours} for three hours, ${priceText.fullDay} for a local full day of eight hours, ${priceText.twelveHours} for twelve hours in the city and ${priceText.outstationSpan} a day for outstation trips, by distance (${priceText.outstationByDistance}), with one-way car drops priced by the distance, the nights on the road and his wait for the train (${priceText.sameDayDrop} for a same-day drop up to ${priceText.sameDayKm}; farther, ${priceText.timeRule}); the night driver (8 PM to 6 AM) starts from ${priceText.nightFrom}. A monthly driver is ${priceText.basic} a month on the Basic plan or ${priceText.premium} on Premium; wedding drivers are quoted on the call. These are the driver’s charges only — you provide the car and fuel. For weddings and events we can also bring the car, with our driver, quoted together.`,
+    a: `DriveBuddy charges ${priceText.oneHour} for one hour, ${priceText.threeHours} for three hours, ${priceText.fullDay} for a local full day of eight hours, ${priceText.twelveHours} for twelve hours in the city and ${priceText.outstationSpan} a day for outstation trips, by distance (${priceText.outstationByDistance}), with one-way car drops priced by the distance, the nights on the road and his wait for the train (${priceText.sameDayDrop} for a same-day drop up to ${priceText.sameDayKm}; farther, ${priceText.timeRule}); between 8 PM and 6 AM, ${priceText.nightExtra} is added once to the price for the hours. A monthly driver is ${priceText.basic} a month on the Basic plan or ${priceText.premium} on Premium; wedding drivers are quoted on the call. These are the driver’s charges only — you provide the car and fuel. For weddings and events we can also bring the car, with our driver, quoted together.`,
   },
   {
     q: 'How quickly will a driver arrive?',
@@ -828,7 +827,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Is the service available at night?',
-    a: `Yes. DriveBuddy operates 24 hours a day, 7 days a week. Our dedicated night safety driver service runs from 8 PM to 6 AM, starting from ${priceText.nightFrom}, and is widely used by women travelling alone, families and late-finishing office staff.`,
+    a: `Yes. DriveBuddy operates 24 hours a day, 7 days a week. Our dedicated night safety driver service runs from 8 PM to 6 AM, at the normal price plus ${priceText.nightExtra}, and is widely used by women travelling alone, families and late-finishing office staff.`,
   },
   {
     q: 'What is the difference between Local and Outstation?',

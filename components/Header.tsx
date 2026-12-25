@@ -130,7 +130,9 @@ export function Header() {
             aria-label="Open menu"
             className={cn(
               'text-fg hover:bg-surface flex size-11 shrink-0 items-center justify-center rounded-xl',
-              'border-border-strong border transition-colors duration-150 lg:hidden',
+              'transition-colors duration-150 lg:hidden',
+              // While booking, only the logo and the language: nothing else to tap by mistake.
+              /^\/(hi\/)?book\/?$/.test(pathname) && 'hidden',
             )}
           >
             <MenuIcon className="size-5" />

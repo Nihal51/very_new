@@ -20,7 +20,7 @@ const chips = [
 
 /**
  * Home hero. Ink band, single H1, and the booking itself: "How long do you need
- * a driver?" with four prices to tap (BookTiles). On a phone the tiles fit on the
+ * a driver?" with the prices to tap (BookTiles). On a phone the answers fit on the
  * first screen; Call and WhatsApp stay in the bar at the bottom.
  */
 export function HomeHero() {
@@ -53,11 +53,7 @@ export function HomeHero() {
               </ButtonAnchor>
             </div>
 
-            <p className="mt-8 max-w-xl text-white/70 sm:text-lg">
-              Police-verified, breath-tested, professionally trained drivers, 24 hours a day. You keep your own car;
-              we take the wheel.
-            </p>
-            <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:gap-x-9">
+            <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:gap-x-9">
               {chips.map((chip) => (
                 <li key={chip.label} className="flex items-center gap-2.5 text-sm text-white/80">
                   <chip.icon className="text-accent size-5 shrink-0" />

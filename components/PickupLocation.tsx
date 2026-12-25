@@ -6,16 +6,18 @@ import 'leaflet/dist/leaflet.css';
 
 import { CheckIcon, MapPinIcon } from '@/components/icons';
 import { Button } from '@/components/ui/Button';
+import { rowStyles } from '@/components/ui/Row';
+import { Spinner } from '@/components/ui/Spinner';
 import type { bookingText } from '@/lib/booking-text';
 import { CITY_CENTRES, toPickupGeo, type PickupGeo } from '@/lib/geo';
 
 type Status = 'idle' | 'locating' | 'failed';
 
 /**
- * The exact pickup spot, under the typed address — optional. "Use my location"
- * asks the browser for GPS; the map (OpenStreetMap, no key, no bill) opens only
- * when the customer asks for it, on that spot or on the city, and he drags the
- * pin to the exact gate. The map's code loads only then.
+ * The exact pickup spot, instead of a typed address. "Use my location" asks the
+ * browser for GPS; the map (OpenStreetMap, no key, no bill) is offered only when
+ * that did not work, or to check the spot, and he drags the pin to the exact
+ * gate. The map's code loads only then.
  */
 export function PickupLocation({
   city,
@@ -46,21 +48,22 @@ export function PickupLocation({
   }
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-1 gap-y-2" aria-live="polite">
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-1" aria-live="polite">
         {value ? (
-          <p className="text-success flex min-h-11 items-center gap-1.5 pr-2 text-sm font-semibold">
+          <p className="text-success flex min-h-14 items-center gap-1.5 pr-2 text-lg font-semibold">
             <span className="bg-success motion-safe:animate-tick flex size-5 items-center justify-center rounded-full text-white">
               <CheckIcon className="size-3.5" />
             </span>
             {t.located}
           </p>
         ) : (
-          <Button type="button" variant="outline" size="sm" onClick={locate} loading={status === 'locating'}>
-            <MapPinIcon className="size-4" aria-hidden="true" /> {t.locate}
-          </Button>
+          <button type="button" onClick={locate} disabled={status === 'locating'} className={rowStyles()}>
+            {t.locate}
+            {status === 'locating' ? <Spinner className="size-5" /> : <MapPinIcon className="size-5" aria-hidden="true" />}
+          </button>
         )}
-        {!mapOpen && (
+        {!mapOpen && (value || status === 'failed') && (
           <Button type="button" variant="ghost" size="sm" className="px-2.5!" onClick={() => setMapOpen(true)}>
             {value ? t.showMap : t.pin}
           </Button>

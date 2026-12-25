@@ -8,7 +8,7 @@ import { waMessageHi } from '@/lib/content-hi';
 import { site, telHref, waHref } from '@/lib/site';
 
 const item = 'flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl text-[0.9375rem] font-semibold transition-colors duration-150';
-const plain = `${item} border-border-strong text-fg hover:bg-surface border`;
+const plain = `${item} text-fg hover:bg-surface`;
 
 /**
  * Mobile-only sticky action bar: Call, WhatsApp, Book — never more than a thumb

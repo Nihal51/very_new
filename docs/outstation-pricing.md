@@ -151,7 +151,7 @@ Nicobar, Lakshadweep) are not offered.
   booking line says "(km from the map)".
 
 Credits: places GeoNames (CC BY 4.0), stations datameet/railways (CC0) —
-under the box and on /about.
+on /about.
 
 ### One-way drops up to 160 km (and before 24 Nov 2026): the driver's time
 

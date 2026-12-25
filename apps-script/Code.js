@@ -1541,7 +1541,9 @@ function agreedPriceOf(b) {
  *   monthly, wedding / event, a trip without an estimate — has none
  *   ({ amount: 0, basis: '' }): the office prices it on the call.
  * Each amount counts only as whole rupees from 100 to 500000; an odd one is
- * passed over for the next.
+ * passed over for the next. The site's price for 1, 3, 8 or 12 hours gets
+ * prices.nightExtra once when the booked time touches 8 PM to 6 AM (a booking
+ * without a time counts from when it was made); an agreed price has it already.
  */
 function estimateOf(b, prices) {
   b = b || {};
@@ -1563,9 +1565,20 @@ function estimateOf(b, prices) {
   if (pkg === 'outstation' || pkg === 'one-way-drop') steps.push(['trip', b.trip && b.trip.estTo]);
   for (var i = 0; i < steps.length; i++) {
     var amount = whole(steps[i][1]);
-    if (amount) return { amount: amount, basis: steps[i][0] };
+    var basis = steps[i][0];
+    if (!amount) continue;
+    var start = b.preferredTime || (b.createdAt ? istStamp(b.createdAt.getTime()) : '');
+    var nightExtra = (basis === 'fixed' || basis === 'fullDay') && touchesNight(start, LOCAL_BASE_HOURS[pkg]) ? whole(prices.nightExtra) : 0;
+    return nightExtra ? { amount: amount + nightExtra, basis: basis, nightExtra: nightExtra } : { amount: amount, basis: basis };
   }
   return { amount: 0, basis: '' };
+}
+
+/** Is any of the booked time (its start, "2026-12-27T19:00" India time, and the package's hours) between 8 PM and 6 AM? */
+function touchesNight(start, hours) {
+  var from = Number(String(start).slice(11, 13)) * 60 + Number(String(start).slice(14, 16));
+  if (String(start).length < 16) return false;
+  return from < 6 * 60 || from + hours * 60 > 20 * 60;
 }
 
 /** Does this booking's estimate need the site's prices (a package priced on the site, with no agreed or trip price)? */

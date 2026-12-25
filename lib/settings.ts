@@ -93,9 +93,9 @@ export const priceText = {
   },
   outstationHours: `${settings.outstation.hoursPerDay} hours`,
   mealAllowance: rupees(settings.outstation.mealAllowance),
-  nightFrom: rupees(p.nightFrom),
+  nightExtra: rupees(p.nightExtra),
   /** The lowest price on the site, for "from ₹300" lines. */
-  startingFrom: rupees(Math.min(p.oneHour, p.threeHours, p.fullDay.from, p.nightFrom)),
+  startingFrom: rupees(Math.min(p.oneHour, p.threeHours, p.fullDay.from)),
   basic: rupeeRange(m.basic.from, m.basic.to),
   basicFrom: rupees(m.basic.from),
   premium: rupees(m.premium),
@@ -122,8 +122,8 @@ export const priceText = {
 
 /** Whole-rupee bounds of everything sold at a listed price, for JSON-LD priceRange/minPrice. */
 export const priceBounds = {
-  min: Math.min(p.oneHour, p.threeHours, p.twelveHours, p.fullDay.from, p.outstation.from, ...p.outstationNear.map((t) => t.from), p.nightFrom),
-  max: Math.max(p.oneHour, p.threeHours, p.twelveHours, p.fullDay.to, p.outstation.to, p.nightFrom),
+  min: Math.min(p.oneHour, p.threeHours, p.twelveHours, p.fullDay.from, p.outstation.from, ...p.outstationNear.map((t) => t.from)),
+  max: Math.max(p.oneHour, p.threeHours, p.twelveHours, p.fullDay.to, p.outstation.to),
 };
 
 export { joiningFee as joiningFeeAmount };

@@ -16,27 +16,27 @@ export const istStamp = (ms: number) => new Date(ms + IST_MS).toISOString().slic
 /** The date in India, `plus` days from `ms`: "2026-12-27". */
 export const istDay = (ms: number, plus = 0) => istStamp(ms + plus * 86_400_000).slice(0, 10);
 
-/** Half hours of the day in the order people look for them: morning first, after midnight last. */
-export const TIME_GROUPS = (
-  [
-    ['morning', 5, 12],
-    ['afternoon', 12, 17],
-    ['evening', 17, 21],
-    ['night', 21, 24],
-    ['midnight', 0, 5],
-  ] as const
-).map(([id, from, to]) => ({
-  id,
-  times: Array.from({ length: (to - from) * 2 }, (_, i) => `${two(from + Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`),
-}));
+/** The hours of a day as people say them, four in a row: 1 AM "on Saturday night" is Sunday's date, so it comes last, with the next day. */
+const TIME_ROWS = [
+  ['morning', 4],
+  ['afternoon', 12],
+  ['evening', 16],
+  ['night', 20],
+  ['midnight', 24],
+] as const;
 
-/** The times still open on `day`: nothing that has passed; a night driver starts between 8 PM and midnight. */
-export function openTimes(day: string, nowMs: number, night = false) {
+/** The full hours of `day`, each with its real date; `open` = still to come. A row that has passed is left out. */
+export function openTimes(day: string, nowMs: number) {
   const now = istStamp(nowMs);
-  return TIME_GROUPS.map((g) => ({
-    id: g.id,
-    times: g.times.filter((t) => `${day}T${t}` > now && (!night || t >= '20:00')),
-  })).filter((g) => g.times.length > 0);
+  const nextDay = istDay(Date.parse(`${day}T00:00:00+05:30`), 1);
+  return TIME_ROWS.map(([id, from]) => ({
+    id,
+    day: from < 24 ? day : nextDay,
+    times: Array.from({ length: id === 'morning' ? 8 : 4 }, (_, i) => {
+      const time = `${two((from + i) % 24)}:00`;
+      return { time, open: `${from < 24 ? day : nextDay}T${time}` > now };
+    }),
+  })).filter((g) => g.times.some((x) => x.open));
 }
 
 const DAYS = {
@@ -56,6 +56,13 @@ export function timeWords(time: string, lang: Lang): string {
   if (lang === 'en') return `${h12}:${min} ${h < 12 ? 'AM' : 'PM'}`;
   const part = h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात';
   return `${part} ${h12}${min === '00' ? '' : `:${min}`} बजे`;
+}
+
+/** "Sun 27 Dec" / "रवि 27 दिसंबर": next to "Today" and "Tomorrow". */
+export function shortDay(day: string, lang: Lang): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  const [name, month] = [DAYS[lang][d.getUTCDay()]!, MONTHS[lang][d.getUTCMonth()]!];
+  return lang === 'en' ? `${name.slice(0, 3)} ${d.getUTCDate()} ${month.slice(0, 3)}` : `${name.replace('वार', '')} ${d.getUTCDate()} ${month}`;
 }
 
 /** "Tomorrow, Sunday 27 December" — the date is always said: Hindi "कल" alone also means yesterday. */

@@ -5,8 +5,8 @@
  * The list is public/data/india-places.json (3,502 places, all 36 states and
  * union territories, by population), fetched by the browser only when a trip
  * form's place box is used (never in the JS bundle). Built by
- * scripts/places/build-places.js from GeoNames (CC BY 4.0, credited under the
- * box and on /about) and the railway stations of datameet/railways (CC0).
+ * scripts/places/build-places.js from GeoNames (CC BY 4.0, credited on
+ * /about) and the railway stations of datameet/railways (CC0).
  *
  * Pure, no @/ imports: Node tests (scripts/places.test.mjs) run it as it is.
  *

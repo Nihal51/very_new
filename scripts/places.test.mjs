@@ -185,5 +185,7 @@ test('the place list is loaded only when asked for: not imported by any page or 
   assert.match(picker, /role="combobox"/);
   assert.match(picker, /role="listbox"/);
   assert.match(picker, /aria-activedescendant/);
-  assert.match(picker, /Places: GeoNames \(CC BY 4\.0\) · Stations: datameet \(CC0\)/);
+  // The licence needs a credit: it is on /about, not under the box (26 Dec 2026).
+  const about = readFileSync(new URL('../app/about/page.tsx', import.meta.url), 'utf8');
+  for (const credit of [/GeoNames/, /licenses\/by\/4\.0/, /datameet\/railways/]) assert.match(about, credit);
 });

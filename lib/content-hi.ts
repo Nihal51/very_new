@@ -162,7 +162,7 @@ export const servicesHi: Record<string, { title: string; short: string }> = {
   },
   'night-safety-driver': {
     title: 'रात का सुरक्षित ड्राइवर',
-    short: `रात 8 से सुबह 6 बजे तक, ${priceText.nightFrom} से — महिलाओं, परिवारों और देर से लौटने वालों के लिए।`,
+    short: `रात 8 से सुबह 6 बजे तक, सामान्य कीमत + ${priceText.nightExtra} — महिलाओं, परिवारों और देर से लौटने वालों के लिए।`,
   },
   'airport-outstation': {
     title: 'एयरपोर्ट और आउटस्टेशन',
@@ -208,7 +208,7 @@ export const pricesHi: { name: string; price: string; unit: string }[] = [
     if (!hi) throw new Error(`lib/content-hi.ts: no Hindi name for plan "${p.id}"`);
     return { name: hi.name, price: p.price, unit: hi.unit };
   }),
-  { name: 'रात का ड्राइवर (रात 8 – सुबह 6)', price: `${priceText.nightFrom} से`, unit: 'प्रति रात' },
+  { name: 'रात का चार्ज (रात 8 – सुबह 6)', price: `+ ${priceText.nightExtra}`, unit: '1, 3, 8 या 12 घंटे की कीमत में एक बार' },
   {
     name: 'मंथली ड्राइवर — बेसिक प्लान',
     price: priceText.basic,
@@ -257,7 +257,7 @@ const arrival: Faq = {
 
 const night: Faq = {
   q: 'क्या रात में भी ड्राइवर मिलता है?',
-  a: `हाँ। DriveBuddy 24 घंटे, सातों दिन चलता है। रात 8 बजे से सुबह 6 बजे तक की नाइट ड्राइवर सेवा ${priceText.nightFrom} से शुरू होती है — अकेले सफ़र करने वाली महिलाएँ, परिवार और देर तक ऑफ़िस में रुकने वाले इसे सबसे ज़्यादा बुक करते हैं।`,
+  a: `हाँ। DriveBuddy 24 घंटे, सातों दिन चलता है। रात 8 बजे से सुबह 6 बजे के बीच सामान्य कीमत में एक बार ${priceText.nightExtra} जुड़ते हैं। अकेले सफ़र करने वाली महिलाएँ, परिवार और देर तक ऑफ़िस में रुकने वाले रात का ड्राइवर सबसे ज़्यादा बुक करते हैं।`,
 };
 
 const price: Faq = {

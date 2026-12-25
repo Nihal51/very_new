@@ -62,13 +62,7 @@ export default function HindiHomePage() {
               <BookTiles lang="hi" />
             </div>
 
-            <p className="mt-8 max-w-xl text-white/70 sm:text-lg">
-              पुलिस-वेरिफ़ाइड, ब्रेथ-टेस्टेड और प्रशिक्षित ड्राइवर, 24 घंटे — आमतौर पर लगभग 30
-              मिनट में आपके दरवाज़े पर। कार आपकी रहती है, ड्राइविंग हम संभालते हैं।
-            </p>
-
-
-            <ul className="mt-10 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {chips.map((chip) => (
                 <li key={chip.label} className="flex items-center gap-2.5 text-sm text-white/80">
                   <chip.icon className="text-accent size-5 shrink-0" />

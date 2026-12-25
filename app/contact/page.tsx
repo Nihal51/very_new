@@ -102,8 +102,8 @@ export default function ContactPage() {
                 </h2>
                 <p className="tabular text-display-sm font-display mt-3">24 / 7</p>
                 <p className="text-fg-muted mt-2 text-sm">
-                  Every day of the year. Night driver bookings run 8 PM to 6 AM, starting from{' '}
-                  {priceText.nightFrom}.
+                  Every day of the year. Between 8 PM and 6 AM, {priceText.nightExtra} is added
+                  to the normal price.
                 </p>
               </Card>
 

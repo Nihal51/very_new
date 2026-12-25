@@ -106,7 +106,9 @@
 
   /* The booking form. Each one shows what a tap changed; none delays the tap or moves the button. */
   --animate-tick: tick 0.18s var(--ease-out-quart);
-  --animate-panel: panel 0.18s ease-out;
+  /* Each question slides in; `hold`: a double tap must not answer the next question too. */
+  --animate-hold: hold 0.35s;
+  --animate-panel: panel 0.2s var(--ease-out-quart), hold 0.35s;
   --animate-fade: fade 0.15s ease-out;
   --animate-draw: draw 0.4s 0.1s ease-out both;
 }
@@ -144,7 +146,13 @@
 @keyframes panel {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateX(1.5rem);
+  }
+}
+@keyframes hold {
+  from,
+  to {
+    pointer-events: none;
   }
 }
 @keyframes fade {
