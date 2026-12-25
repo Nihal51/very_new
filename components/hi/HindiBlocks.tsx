@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Section';
 import { ArrowRightIcon, CheckIcon, Icon, PhoneIcon, WhatsappIcon } from '@/components/icons';
+import { bookHref } from '@/lib/booking-text';
 import { cities, pillars, services } from '@/lib/content';
 import { cityHi, pillarsHi, pricesHi, serviceHi, waMessageHi } from '@/lib/content-hi';
 import { formatPhone, site, telHref, waHref } from '@/lib/site';
@@ -57,7 +58,11 @@ export function HindiActions({ cityName, onDark = false }: { cityName?: string; 
         <WhatsappIcon className="size-5" />
         WhatsApp पर बुक करें
       </ButtonAnchor>
-      <ButtonLink href="/book/" variant={onDark ? 'onDark' : 'outline'} size="lg">
+      <ButtonLink
+        href={bookHref({ city: cities.find((c) => cityHi(c.slug).name === cityName)?.name, lang: 'hi' })}
+        variant={onDark ? 'onDark' : 'outline'}
+        size="lg"
+      >
         ऑनलाइन बुक करें
       </ButtonLink>
     </div>

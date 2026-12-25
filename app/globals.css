@@ -16,11 +16,11 @@
   --color-surface-hover: #ebe9e7;
 
   --color-border: #e7e5e4;
-  --color-border-strong: #d6d3d1;
+  --color-border-strong: #8f8983; /* 3.5:1 on white — outlines of tiles and inputs, seen outdoors too */
 
   --color-fg: #18181b; /* 16.9:1 on white */
   --color-fg-muted: #52525b; /*  7.6:1 on white */
-  --color-fg-subtle: #71717a; /*  4.9:1 on white — smallest allowed for text */
+  --color-fg-subtle: #63636b; /*  5.5:1 on the grey panels, more on white — smallest allowed for text */
   --color-fg-inverse: #fafaf9;
 
   --color-ink: #0c0a09; /* dark bands, footer */
@@ -100,11 +100,15 @@
   --animate-drawer-in: drawer-in 0.26s var(--ease-out-quart);
   --animate-backdrop-in: backdrop-in 0.26s ease-out;
 
-  /* Hero dispatch card. Motion that carries information — the route drawing
-     itself is the 30-minute promise, not decoration. */
-  --animate-route-draw: route-draw 4.5s var(--ease-out-quart) infinite;
-  --animate-route-dot: route-dot 4.5s var(--ease-out-quart) infinite;
-  --animate-ping-soft: ping-soft 2.2s ease-out infinite;
+  /* The desktop "How it works" card: the route draws itself once, then rests. */
+  --animate-route-draw: route-draw 3.5s var(--ease-out-quart) both;
+  --animate-route-dot: route-dot 3.5s var(--ease-out-quart) both;
+
+  /* The booking form. Each one shows what a tap changed; none delays the tap or moves the button. */
+  --animate-tick: tick 0.18s var(--ease-out-quart);
+  --animate-panel: panel 0.18s ease-out;
+  --animate-fade: fade 0.15s ease-out;
+  --animate-draw: draw 0.4s 0.1s ease-out both;
 }
 
 @keyframes route-draw {
@@ -132,22 +136,37 @@
   }
 }
 
-@keyframes ping-soft {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
+@keyframes tick {
+  from {
+    transform: scale(0.6);
   }
-  70%,
-  100% {
-    transform: scale(2.6);
+}
+@keyframes panel {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes fade {
+  from {
     opacity: 0;
   }
 }
-
-@keyframes reveal {
+@keyframes draw {
   from {
-    opacity: 0;
-    transform: translateY(1rem);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes reveal {
+  /* Never invisible: a slow phone may show the page before it has moved. */
+  from {
+    opacity: 0.4;
+    transform: translateY(0.5rem);
   }
   to {
     opacity: 1;
@@ -401,6 +420,11 @@
 /* ==========================================================================
    Motion preferences — honoured globally, once.
    ========================================================================== */
+
+/* The tight headline spacing is made for Latin letters; it squeezes Hindi. */
+:lang(hi) {
+  letter-spacing: 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {

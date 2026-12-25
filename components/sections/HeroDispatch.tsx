@@ -1,16 +1,11 @@
 import { CheckIcon, MapPinIcon, ShieldIcon } from '@/components/icons';
 
 /**
- * The hero's right-hand column: a stylised live-dispatch card.
- *
- * This is the site's only piece of decorative-adjacent motion, and it earns its
- * place by carrying the pitch — the route draws itself in about the time it
- * takes to read "30 minutes". It is pure CSS and SVG (no image, no library,
- * ~1 KB of markup), shown from the lg breakpoint up (hidden on phones, where it
- * read as cramped), and it stops dead under `prefers-reduced-motion` via the
- * global rule in globals.css.
- *
- * Deliberately not a mascot: the product being sold here is trust.
+ * The hero's right-hand column on desktop: how a booking goes, in three steps,
+ * under a route that draws itself. Pure CSS and SVG (no image, no library), and
+ * it stops dead under `prefers-reduced-motion` via the global rule in
+ * globals.css. It used to read "Live dispatch, arriving in 28 minutes", which
+ * looked like a real job and was not one.
  */
 
 /* One shared path string, so the drawn line and the travelling dot cannot drift. */
@@ -18,15 +13,14 @@ const ROUTE =
   'M 24 148 C 70 148 66 96 108 96 S 150 44 196 44 C 232 44 244 62 262 62';
 
 const steps = [
-  { icon: CheckIcon, label: 'Booking confirmed', tone: 'done' as const },
-  { icon: ShieldIcon, label: 'Verified driver assigned', tone: 'done' as const },
-  { icon: MapPinIcon, label: 'Arriving in 28 minutes', tone: 'live' as const },
+  { icon: CheckIcon, label: 'You choose the hours, the day and the place', tone: 'done' as const },
+  { icon: ShieldIcon, label: 'We call you and confirm a verified driver', tone: 'done' as const },
+  { icon: MapPinIcon, label: 'He comes to you. You pay after the trip', tone: 'live' as const },
 ];
 
 export function HeroDispatch() {
   return (
     <div
-      aria-hidden="true"
       className="border-ink-border bg-ink-soft/80 shadow-lg relative overflow-hidden rounded-2xl border p-6"
     >
       {/* faint amber wash, top-right — echoes the OG card. Kept small on phones
@@ -37,11 +31,7 @@ export function HeroDispatch() {
 
       <div className="relative flex items-center justify-between">
         <span className="flex items-center gap-2 text-xs font-semibold tracking-wide text-white/60 uppercase">
-          <span className="relative flex size-2">
-            <span className="bg-success motion-safe:animate-ping-soft absolute inset-0 rounded-full" />
-            <span className="bg-success relative size-2 rounded-full" />
-          </span>
-          Live dispatch
+          How it works
         </span>
         <span className="tabular text-xs font-semibold text-white/40">24 / 7</span>
       </div>

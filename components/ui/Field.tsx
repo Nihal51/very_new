@@ -32,7 +32,7 @@ export function Field({
   label: string;
   name: string;
   error?: string;
-  hint?: string;
+  hint?: ReactNode;
   required?: boolean;
   /** Marks the field "Optional" in the label instead of starring the required ones. */
   optionalLabel?: boolean;

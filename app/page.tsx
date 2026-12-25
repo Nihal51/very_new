@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 
-import { BookingForm } from '@/components/BookingForm';
 import { JsonLd } from '@/components/JsonLd';
 import { CitiesGrid } from '@/components/sections/CitiesGrid';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
@@ -13,7 +12,7 @@ import { ServicesGrid } from '@/components/sections/ServicesGrid';
 import { Testimonials } from '@/components/sections/Testimonials';
 import { Accordion } from '@/components/ui/Accordion';
 import { ButtonLink } from '@/components/ui/Button';
-import { Container, Section } from '@/components/ui/Section';
+import { Section } from '@/components/ui/Section';
 import { StatBlock } from '@/components/ui/StatBlock';
 import { ArrowRightIcon } from '@/components/icons';
 import { faqs, services, stats, testimonials } from '@/lib/content';
@@ -60,31 +59,6 @@ export default function HomePage() {
   return (
     <>
       <HomeHero />
-
-      {/* Booking form sits directly under the hero — the shortest path to a lead. */}
-      <section
-        id="book"
-        aria-labelledby="book-heading"
-        className="border-border bg-bg-subtle scroll-mt-20 border-b py-16 sm:py-20"
-      >
-        <Container>
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-start lg:gap-14">
-            <div className="reveal lg:sticky lg:top-24">
-              <p className="text-eyebrow text-accent-text uppercase">Book in 30 seconds</p>
-              <h2 id="book-heading" className="text-display-md mt-3">
-                Tell us where, we send a driver
-              </h2>
-              <p className="text-lede text-fg-muted mt-4">
-                No app to install and no payment up front. Send the form and our dispatch team
-                calls you back within minutes to confirm the driver and arrival time.
-              </p>
-              <StatBlock stats={stats.slice(0, 2)} className="mt-8 lg:grid-cols-2" />
-            </div>
-
-            <BookingForm id="booking-form" headingLevel="h3" />
-          </div>
-        </Container>
-      </section>
 
       <Section
         id="trust"

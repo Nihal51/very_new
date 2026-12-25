@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { accuracyText, CITY_CENTRES, mapsLink, readPickupGeo, toPickupGeo } from '../lib/geo.ts';
+import { accuracyText, CITY_CENTRES, mapsLink, nearestCity, readPickupGeo, toPickupGeo } from '../lib/geo.ts';
 
 test('a spot in India is kept, rounded to 6 decimals; its GPS accuracy in whole metres', () => {
   assert.deepEqual(toPickupGeo(21.25138412, 81.62964123, 14.6), { lat: 21.251384, lng: 81.629641, acc: 15 });
@@ -22,4 +22,11 @@ test('the Google Maps link and the accuracy in words', () => {
   assert.equal(accuracyText({ lat: 21, lng: 81, acc: 15 }), '±15 m');
   assert.equal(accuracyText({ lat: 21, lng: 81 }), 'pinned on the map');
   for (const c of ['Raipur', 'Bhilai', 'Durg', 'Bilaspur']) assert.ok(toPickupGeo(CITY_CENTRES[c].lat, CITY_CENTRES[c].lng), c);
+});
+
+test('a shared location picks the nearest booking city, and none when it is far from all', () => {
+  assert.equal(nearestCity({ lat: 21.2444, lng: 81.6112 }), 'Raipur');
+  assert.equal(nearestCity({ lat: 21.2, lng: 81.35 }), 'Bhilai');
+  assert.equal(nearestCity({ lat: 21.19, lng: 81.28 }), 'Durg');
+  assert.equal(nearestCity({ lat: 28.61, lng: 77.21 }), undefined, 'Delhi');
 });

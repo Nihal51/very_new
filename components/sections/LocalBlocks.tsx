@@ -8,7 +8,7 @@ import { cityServicePath, placePath, type Place } from '@/lib/local-seo';
 import { formatPhone, site, telHref } from '@/lib/site';
 
 /** The booking band used on every local page: the visitor never needs a second click. */
-export function LocalBooking({ where, note }: { where: string; note?: string }) {
+export function LocalBooking({ where, note, city, pkg }: { where: string; note?: string; city: string; pkg?: string }) {
   return (
     <section
       id="book"
@@ -23,7 +23,7 @@ export function LocalBooking({ where, note }: { where: string; note?: string }) 
               Get a driver in {where}
             </h2>
             <p className="text-lede text-fg-muted mt-4">
-              {note ?? 'Send your pickup details and we call you back within minutes.'} For anything urgent,
+              {note ?? 'Choose the hours, the day and the place. We call you to confirm.'} For a hospital run,
               call{' '}
               <a href={telHref} className="text-accent-text tabular font-semibold underline underline-offset-4">
                 {formatPhone(site.phone)}
@@ -35,7 +35,8 @@ export function LocalBooking({ where, note }: { where: string; note?: string }) 
             id="local-booking-form"
             headingLevel="h3"
             title={`Book a driver in ${where}`}
-            lede="We only ask for what dispatch needs to reach you."
+            city={city}
+            pkg={pkg}
           />
         </div>
       </Container>

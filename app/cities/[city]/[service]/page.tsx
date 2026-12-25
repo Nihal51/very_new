@@ -12,7 +12,7 @@ import { Accordion } from '@/components/ui/Accordion';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { Section } from '@/components/ui/Section';
 import { CheckIcon, PhoneIcon, WhatsappIcon } from '@/components/icons';
-import { cities, faqs, getCity, services } from '@/lib/content';
+import { cities, faqs, getCity, servicePackage, services } from '@/lib/content';
 import {
   cityServicePairs,
   cityServicePath,
@@ -137,7 +137,7 @@ export default async function CityServicePage({ params }: Props) {
 
       {tiers ? (
         <Section tone="subtle" id="plans" eyebrow="Plans" title={`Monthly driver plans in ${city.name}`}>
-          <MonthlyPlans />
+          <MonthlyPlans city={city.name} />
         </Section>
       ) : quote ? (
         <Section tone="subtle" id="pricing" eyebrow="Pricing" title={quote.title} lede={quote.body}>
@@ -166,11 +166,11 @@ export default async function CityServicePage({ params }: Props) {
           title={`${service.title} charges in ${city.name}`}
           lede="The driver's charge only, fixed when you book. You provide the vehicle and fuel."
         >
-          <PricingCards compact />
+          <PricingCards compact city={city.name} />
         </Section>
       )}
 
-      <LocalBooking where={city.name} />
+      <LocalBooking where={city.name} city={city.name} pkg={servicePackage[service.slug]} />
 
       <Section id="areas" eyebrow="Areas" title={`${service.title} anywhere in ${city.name}`}>
         <PlaceLinks places={areas} />

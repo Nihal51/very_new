@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
 import {
-  HindiActions,
   HindiCities,
   HindiClosing,
   HindiPillars,
@@ -10,8 +9,8 @@ import {
   LanguageLink,
 } from '@/components/hi/HindiBlocks';
 import { JsonLd } from '@/components/JsonLd';
+import { BookTiles } from '@/components/sections/BookTiles';
 import { Accordion } from '@/components/ui/Accordion';
-import { Badge } from '@/components/ui/Badge';
 import { Container, Section } from '@/components/ui/Section';
 import { CertificateIcon, ClockIcon, NoAlcoholIcon, ShieldIcon } from '@/components/icons';
 import { cityListHi, faqsHi } from '@/lib/content-hi';
@@ -48,30 +47,26 @@ export default function HindiHomePage() {
        screen readers switch voice for exactly the part that is Hindi. */
     <div lang="hi">
       <section aria-labelledby="hi-hero-heading" className="bg-ink text-fg-inverse">
-        <Container className="py-16 sm:py-20 lg:py-24">
+        <Container className="py-7 sm:py-16 lg:py-24">
           <div className="max-w-3xl">
-            <Badge tone="onDark">
-              <span className="bg-success size-1.5 rounded-full" aria-hidden="true" />
-              अभी उपलब्ध · 24/7
-            </Badge>
-
-            <h1 id="hi-hero-heading" className="mt-6">
+            <h1 id="hi-hero-heading">
               <span className="text-display-xl block">
                 आपकी कार। <span className="text-accent">हमारा ड्राइवर।</span>
               </span>
-              <span className="text-lede mt-4 block font-semibold text-white/85">
+              <span className="mt-2.5 block font-semibold text-white/85 sm:text-lg">
                 छत्तीसगढ़ में ड्राइवर सेवा — {cityListHi}
               </span>
             </h1>
 
-            <p className="text-lede mt-5 max-w-xl text-white/70">
+            <div className="mt-6 max-w-xl sm:mt-8">
+              <BookTiles lang="hi" />
+            </div>
+
+            <p className="mt-8 max-w-xl text-white/70 sm:text-lg">
               पुलिस-वेरिफ़ाइड, ब्रेथ-टेस्टेड और प्रशिक्षित ड्राइवर, 24 घंटे — आमतौर पर लगभग 30
               मिनट में आपके दरवाज़े पर। कार आपकी रहती है, ड्राइविंग हम संभालते हैं।
             </p>
 
-            <div className="mt-9">
-              <HindiActions onDark />
-            </div>
 
             <ul className="mt-10 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {chips.map((chip) => (

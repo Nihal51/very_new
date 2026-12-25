@@ -167,12 +167,12 @@ export default async function CityPage({ params }: Props) {
                 Get a driver in {city.name}
               </h2>
               <p className="text-lede text-fg-muted mt-4">
-                Send your pickup details and we call you back within minutes. For a hospital run or
-                anything urgent, call{' '}
+                Choose the hours, the day and the place. We call you to confirm. For a hospital run,
+                call{' '}
                 <a href={telHref} className="text-accent-text tabular font-semibold underline underline-offset-4">
                   {formatPhone(site.phone)}
-                </a>{' '}
-                instead — it is faster than any form.
+                </a>
+                .
               </p>
             </div>
 
@@ -180,7 +180,7 @@ export default async function CityPage({ params }: Props) {
               id="city-booking-form"
               headingLevel="h3"
               title={`Book a driver in ${city.name}`}
-              lede="We only ask for what dispatch needs to reach you."
+              city={city.name}
             />
           </div>
         </Container>
@@ -200,7 +200,7 @@ export default async function CityPage({ params }: Props) {
       </Section>
 
       <Section tone="subtle" id="pricing" eyebrow="Pricing" title={`Driver charges in ${city.name}`}>
-        <PricingCards compact />
+        <PricingCards compact city={city.name} />
         <div className="mt-8">
           <ButtonLink href="/pricing/" variant="outline">
             Full price list

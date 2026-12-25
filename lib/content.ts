@@ -389,6 +389,8 @@ export const services: Service[] = [
 
 export type Plan = {
   id: string;
+  /** The booking form's package for "Book this". */
+  pkg: string;
   eyebrow: string;
   name: string;
   blurb: string;
@@ -405,6 +407,7 @@ export type Plan = {
 export const plans: Plan[] = [
   {
     id: '1-hour',
+    pkg: '1-hour-300',
     eyebrow: 'Starter',
     name: '1 Hour',
     blurb: 'Quick trips, short errands and pickups.',
@@ -415,12 +418,13 @@ export const plans: Plan[] = [
     features: [
       'Up to 1 hour of driving',
       'Police-verified driver',
-      '30-minute arrival guarantee',
+      'We aim for 30-minute arrival',
       'Your own vehicle',
     ],
   },
   {
     id: '3-hours',
+    pkg: '3-hours-600',
     eyebrow: 'Most popular',
     name: '3 Hours',
     blurb: 'Best value for daily use and outings.',
@@ -432,13 +436,14 @@ export const plans: Plan[] = [
     features: [
       'Up to 3 hours of driving',
       'Police-verified driver',
-      '30-minute arrival guarantee',
+      'We aim for 30-minute arrival',
       'Your own vehicle',
       'Priority driver assignment',
     ],
   },
   {
     id: '12-hours',
+    pkg: 'local-12-hours',
     eyebrow: 'Long day',
     name: '12 Hours',
     blurb: 'A long day in the city: office, meetings, family visits.',
@@ -449,12 +454,13 @@ export const plans: Plan[] = [
     features: [
       'Up to 12 hours in the city',
       'Police-verified driver',
-      '30-minute arrival guarantee',
+      'We aim for 30-minute arrival',
       'Your own vehicle',
     ],
   },
   {
     id: 'full-day',
+    pkg: 'local-full-day',
     eyebrow: 'Full day',
     name: 'Local Full Day',
     blurb: 'All-day local errands and city trips.',
@@ -465,13 +471,14 @@ export const plans: Plan[] = [
     features: [
       '8 hours of dedicated driving',
       'Senior verified driver',
-      '30-minute arrival guarantee',
+      'We aim for 30-minute arrival',
       'Your own vehicle',
       'Driver break coverage included',
     ],
   },
   {
     id: 'outstation',
+    pkg: 'outstation',
     eyebrow: 'Outstation',
     name: 'Outstation Trip',
     blurb: 'Long-distance round trips, by the day. One-way drops: by the km, plus his way home.',
@@ -527,6 +534,16 @@ export const extraRates = [
 /* --------------------------------------------------------------- packages  */
 
 /** Options shown in the booking form's package select. Values are stored in Firestore. */
+/** The booking form's package for a service page (the personal driver is sold by the hour: he chooses there). */
+export const servicePackage: Record<string, string> = {
+  'medical-transport': 'medical-emergency',
+  'night-safety-driver': 'night-driver',
+  'airport-outstation': 'outstation',
+  'monthly-driver': 'monthly-basic',
+  'wedding-event-driver': 'wedding-event',
+  'one-way-car-drop': 'one-way-drop',
+};
+
 export const bookingPackages = [
   /* The values are stored ids that firestore.rules checks — they never change, even
      when a price does ('1-hour-300' stays '1-hour-300'). Only the labels follow
@@ -807,7 +824,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'How quickly will a driver arrive?',
-    a: 'We guarantee a driver at your location within 30 minutes anywhere in Raipur, Bhilai, Durg or Bilaspur. In practice it is usually 15 to 20 minutes, depending on traffic and the time of day.',
+    a: 'We aim to have a driver with you about 30 minutes after we confirm, anywhere in Raipur, Bhilai, Durg or Bilaspur. It depends on traffic and the time of day, so we tell you the time when we confirm.',
   },
   {
     q: 'Is the service available at night?',

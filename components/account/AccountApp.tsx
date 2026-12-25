@@ -92,7 +92,7 @@ export function AccountApp() {
           <ul className="flex list-disc flex-col gap-2 pl-5">
             <li>See every booking and its status: received, confirmed, driver assigned.</li>
             <li>Your name and number fill in by themselves next time.</li>
-            <li>See your driver&apos;s name and number once one is assigned.</li>
+            <li>See your driver&apos;s name, photo and rating once he is confirmed.</li>
           </ul>
           <p>
             You can still book without an account. <a href="/book/" className="text-accent-text font-semibold underline underline-offset-4">Book a driver</a>.

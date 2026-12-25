@@ -60,3 +60,11 @@ export const CITY_CENTRES: Record<string, { lat: number; lng: number }> = {
   Ambikapur: { lat: 23.1199, lng: 83.1955 },
   Jagdalpur: { lat: 19.0748, lng: 82.008 },
 };
+
+/** The booking city nearest to a spot, if it is within 25 km — a customer who shares his location need not pick the city. */
+export function nearestCity(g: Pick<PickupGeo, 'lat' | 'lng'>): string | undefined {
+  const km = (c: { lat: number; lng: number }) =>
+    Math.hypot(c.lat - g.lat, (c.lng - g.lng) * Math.cos((g.lat * Math.PI) / 180)) * 111.2;
+  const [name, centre] = Object.entries(CITY_CENTRES).sort((a, b) => km(a[1]) - km(b[1]))[0]!;
+  return km(centre) <= 25 ? name : undefined;
+}

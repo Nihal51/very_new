@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/Card';
 import { ButtonLink } from '@/components/ui/Button';
 import { CheckIcon } from '@/components/icons';
 import { cn } from '@/lib/cn';
+import { bookHref } from '@/lib/booking-text';
 import { extraRates, plans } from '@/lib/content';
 
 /**
@@ -12,7 +13,7 @@ import { extraRates, plans } from '@/lib/content';
  * into one column of stubs — the cards keep a readable width and swipe.
  */
 /** `noArrivalPromise`: for towns outside the 30-minute zone, where the arrival time is agreed on the call. */
-export function PricingCards({ compact = false, noArrivalPromise = false }: { compact?: boolean; noArrivalPromise?: boolean }) {
+export function PricingCards({ compact = false, noArrivalPromise = false, city }: { compact?: boolean; noArrivalPromise?: boolean; city?: string }) {
   return (
     <div>
       <div
@@ -65,7 +66,7 @@ export function PricingCards({ compact = false, noArrivalPromise = false }: { co
 
               <div className="mt-6 pt-1">
                 <ButtonLink
-                  href="/book/"
+                  href={bookHref({ pkg: plan.pkg, city })}
                   variant={plan.featured ? 'primary' : 'outline'}
                   fullWidth
                 >

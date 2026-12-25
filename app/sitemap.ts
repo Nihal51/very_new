@@ -38,7 +38,7 @@ const CORE: ReadonlyArray<Pick<Entry, 'url' | 'changeFrequency' | 'priority'>> =
 ];
 
 /** English pages in CORE that have a Hindi twin. */
-const HINDI_TWIN: Record<string, string> = { '/': '/hi/', '/driving-lessons/': '/hi/driving-lessons/' };
+const HINDI_TWIN: Record<string, string> = { '/': '/hi/', '/book/': '/hi/book/', '/driving-lessons/': '/hi/driving-lessons/' };
 
 /** hreflang for an English/Hindi pair — the same block on both entries. */
 const pair = (en: string, hi: string): Entry['alternates'] => ({
@@ -77,6 +77,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.9,
       alternates: pair('/', '/hi/'),
+    },
+    {
+      url: `${site.url}/hi/book/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+      alternates: pair('/book/', '/hi/book/'),
     },
     {
       url: `${site.url}/hi/driving-lessons/`,

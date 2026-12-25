@@ -1,18 +1,18 @@
 import { Badge } from '@/components/ui/Badge';
-import { ButtonAnchor } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CheckIcon, WhatsappIcon } from '@/components/icons';
+import { bookHref } from '@/lib/booking-text';
 import { monthlyComparison, monthlyHigherRate, monthlyPlans, monthlyTerms } from '@/lib/content';
 import { cn } from '@/lib/cn';
 import { waHref } from '@/lib/site';
 
 /**
  * Basic vs Premium for the monthly driver: two plan cards, then the row-by-row
- * comparison. Each "Choose" button opens WhatsApp with the plan named and blanks
- * for what dispatch needs (city, timing, weekly off, start date), so the first
- * message is already a booking.
+ * comparison. Each "Choose" button opens the booking form with the plan chosen, so
+ * the request is saved; WhatsApp, with the plan named, is the link under it.
  */
-export function MonthlyPlans() {
+export function MonthlyPlans({ city }: { city?: string }) {
   return (
     <>
       <div className="grid gap-5 md:grid-cols-2">
@@ -48,17 +48,23 @@ export function MonthlyPlans() {
             </ul>
 
             <div className="mt-auto pt-7">
-              <ButtonAnchor
-                href={waHref(plan.whatsapp)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <ButtonLink
+                href={bookHref({ pkg: `monthly-${plan.id}`, city })}
                 variant={plan.recommended ? 'primary' : 'outline'}
                 size="lg"
                 fullWidth
               >
-                <WhatsappIcon className="size-5" />
                 Choose {plan.name}
-              </ButtonAnchor>
+              </ButtonLink>
+              <a
+                href={waHref(plan.whatsapp)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-fg-muted mt-2 flex min-h-11 items-center justify-center gap-2 text-sm font-semibold underline underline-offset-4"
+              >
+                <WhatsappIcon className="size-4" />
+                Ask on WhatsApp
+              </a>
             </div>
           </Card>
         ))}

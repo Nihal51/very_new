@@ -1,80 +1,135 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ElementType } from 'react';
+import { useEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonAnchor } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
-import { CheckCircleIcon, PhoneIcon, WhatsappIcon } from '@/components/icons';
+import { CalendarIcon, CheckIcon, PhoneIcon, WhatsappIcon } from '@/components/icons';
 import { PickupLocation } from '@/components/PickupLocation';
 import { PlacePicker, findPlaceByLabel } from '@/components/PlacePicker';
 import { TripEstimate } from '@/components/TripEstimate';
 import { useReturnTrains } from '@/components/useReturnTrains';
 import { currentUser, loadProfile, mightBeSignedIn } from '@/lib/auth';
-import { NONSTOP_NOTE, isTripPackage, type BookingTrip } from '@/lib/bookings';
-import { findDestination } from '@/lib/outstation';
-import { awayNote, waitNote } from '@/lib/rail';
+import { areasOf, bookingCities, bookingText, cityLabel } from '@/lib/booking-text';
+import { NONSTOP_NOTE, isTripPackage } from '@/lib/bookings';
+import { cn } from '@/lib/cn';
 import { bookingPackages, cities } from '@/lib/content';
 import { submitDoc } from '@/lib/firebase';
-import { cn } from '@/lib/cn';
-import { mapsLink, type PickupGeo } from '@/lib/geo';
-import { OTHER_PLACE, bookAheadTowns } from '@/lib/local-seo';
+import { mapsLink, nearestCity, type PickupGeo } from '@/lib/geo';
+import { OTHER_PLACE } from '@/lib/local-seo';
+import { findDestination } from '@/lib/outstation';
+import { placeLabel, type Place } from '@/lib/places';
+import { awayNote, waitNote } from '@/lib/rail';
+import { rupeeRange } from '@/lib/settings';
 import { formatPhone, site, telHref, waHref } from '@/lib/site';
-import type { Place } from '@/lib/places';
 import { ELSEWHERE, PLACE, tripFor, tripRecord, tripSummary, whenText, type TripView } from '@/lib/trip';
-import {
-  firstErrorField,
-  isClean,
-  normalisePhone,
-  validateAddress,
-  validateName,
-  validateOptionalText,
-  validatePhone,
-  validateRequired,
-} from '@/lib/validate';
+import { firstErrorField, isClean, normalisePhone } from '@/lib/validate';
+import { dayWords, istDay, istStamp, openTimes, timeWords, type Lang } from '@/lib/when';
 
 type Values = {
-  name: string;
-  phone: string;
-  city: string;
+  /** The package as saved (firestore.rules), '' until a tile is tapped. */
   pkg: string;
-  /** Outstation trips and one-way drops only: a destination id, PLACE (a place from the list of all India), ELSEWHERE, or ''. */
+  /** Monthly: '1' = he has not decided the plan yet (saved as Basic, with a note). */
+  ask: string;
+  /** Outside the city: a destination id, PLACE (from the list of all India), ELSEWHERE, or ''. */
   dest: string;
-  /** The place typed in when dest is ELSEWHERE. */
   destOther: string;
-  /** Days with the driver; '' = as few as the distance allows. */
   days: string;
-  pickup: string;
-  when: string;
-  /** One-way drops: '1' = drive day and night, without the night's rest. */
+  /** '1' = drive day and night (only from the One-Way Drop page's link). */
   nonstop: string;
+  /** '' | 'now' | 'today' | 'tomorrow' | 'date' — and then the date and the time. */
+  day: string;
+  date: string;
+  time: string;
+  city: string;
+  pickup: string;
+  phone: string;
+  name: string;
   notes: string;
 };
-
 type Errors = Partial<Record<keyof Values, string>>;
 type Status = 'idle' | 'submitting' | 'success' | 'error';
+type Text = (typeof bookingText)['en'];
 
 const EMPTY: Values = {
-  name: '',
-  phone: '',
-  city: '',
-  pkg: '',
-  dest: '',
-  destOther: '',
-  days: '',
-  pickup: '',
-  when: '',
-  nonstop: '',
-  notes: '',
+  pkg: '', ask: '', dest: '', destOther: '', days: '', nonstop: '',
+  day: '', date: '', time: '', city: '', pickup: '', phone: '', name: '', notes: '',
 };
 
+/** Top to bottom on the screen — also the order we look for the first thing that is missing. */
+const ORDER = ['pkg', 'dest', 'days', 'day', 'date', 'time', 'city', 'pickup', 'phone', 'name', 'notes'] as const;
+
+const TILES = ['1-hour-300', '3-hours-600', 'local-full-day', 'local-12-hours', 'night-driver', 'outside', 'monthly'];
+const isMonthly = (pkg: string) => pkg.startsWith('monthly-');
+const tileOf = (pkg: string) => (isTripPackage(pkg) ? 'outside' : isMonthly(pkg) ? 'monthly' : pkg);
+
+/** Saving longer than this: say so, and offer WhatsApp and a call (the save goes on). */
+const SLOW_MS = 12_000;
+
+/** The date chosen, "2026-12-27", or ''. */
+const dateOf = (v: Values, now: number) =>
+  v.day === 'today' ? istDay(now) : v.day === 'tomorrow' ? istDay(now, 1) : v.day === 'date' ? v.date : '';
+
 /**
- * The customer's notes, with the day-and-night request first when they asked
- * for it, and the train home the estimate used (so the team sees which one).
+ * `preferredTime` as saved: '' = as soon as possible. A monthly driver has a
+ * start day only; it is saved at 9 AM (a day without a time reads as "as soon
+ * as possible" to the alerts robot), and the notes say so.
  */
-function notesOf(v: Values, train?: string): string {
-  const nonstop = v.nonstop && v.pkg === 'one-way-drop';
-  return [nonstop ? NONSTOP_NOTE : '', train ?? '', v.notes.trim()].filter(Boolean).join(' ').slice(0, 500);
+function whenOf(v: Values, now: number): string {
+  const date = dateOf(v, now);
+  if (!date) return '';
+  if (isMonthly(v.pkg)) return `${date}T09:00`;
+  return v.time ? `${date}T${v.time}` : '';
+}
+
+/** "Tomorrow, Sunday 27 December, 9:00 AM" — read back to the customer. */
+function whenWords(v: Values, t: Text, lang: Lang, now: number): string {
+  if (v.day === 'now') return t.whenChoices.now!;
+  const date = dateOf(v, now);
+  if (!date) return '';
+  if (isMonthly(v.pkg)) return dayWords(date, lang, now);
+  return v.time ? `${dayWords(date, lang, now)}, ${timeWords(v.time, lang)}` : '';
+}
+
+/** The rules need 6 letters: "Mowa" is saved as "Mowa Raipur"; a shared location alone says so. */
+function pickupOf(v: Values, geo: PickupGeo | null): string {
+  const typed = v.pickup.trim();
+  const city = v.city === OTHER_PLACE ? site.region : v.city;
+  if (!typed) return geo ? `Location on the map, ${city}` : '';
+  return typed.length < 6 ? `${typed} ${city}` : typed;
+}
+
+function validateField(key: (typeof ORDER)[number], v: Values, geo: PickupGeo | null, t: Text, now: number): string | undefined {
+  const e = t.errors;
+  switch (key) {
+    case 'pkg':
+      return v.pkg ? undefined : e.pkg;
+    case 'dest':
+      return isTripPackage(v.pkg) && (!v.dest || (v.dest === ELSEWHERE && v.destOther.trim().length < 2)) ? e.dest : undefined;
+    case 'days':
+      return v.pkg === 'outstation' && !v.days ? e.days : undefined;
+    case 'day':
+      return v.day ? undefined : e.when;
+    case 'date':
+      return v.day !== 'date' ? undefined : !v.date ? e.date : v.date < istDay(now) ? e.past : undefined;
+    case 'time':
+      if (!v.day || v.day === 'now' || isMonthly(v.pkg) || !dateOf(v, now)) return undefined;
+      return !v.time ? e.time : whenOf(v, now) < istStamp(now) ? e.past : undefined;
+    case 'pickup':
+      if (geo && v.city !== OTHER_PLACE && !v.pickup.trim()) return undefined;
+      return v.pickup.trim().length < 3 || v.pickup.trim().length > 280 ? e.pickup : undefined;
+    case 'phone': {
+      const digits = normalisePhone(v.phone);
+      return digits.length !== 10 ? e.phone(digits.length) : /^[6-9]/.test(digits) ? undefined : e.phoneWrong;
+    }
+    case 'name':
+      return v.name.trim().length < 2 || v.name.trim().length > 60 ? e.name : undefined;
+    case 'notes':
+      return v.notes.trim().length > 400 ? e.notes : undefined;
+    default:
+      return undefined;
+  }
 }
 
 /**
@@ -82,115 +137,125 @@ function notesOf(v: Values, train?: string): string {
  * (timetable; not booked; he waits 3 h in all; he is away 35 h in all)." —
  * the hours away are what the price is for (the driver's time, start → home).
  */
-function trainNote(view: TripView | null): string | undefined {
+function trainNote(view: TripView | null): string {
   const o = view?.ret;
-  if (!o) return undefined;
+  if (!o) return '';
   const legs = o.legs.map((l) => `${l.train.number} ${l.train.name} ${whenText(l.depart)}`).join(', then ');
   const away = view?.plan?.homeAt !== undefined ? `; ${awayNote(view.plan.homeAt)}` : '';
   return `Train home in the estimate: ${legs} (${o.scheduled ? 'timetable' : 'live'}; not booked; ${waitNote(o)}${away}).`;
 }
 
-/** Visual order — also the order we hunt for the first invalid field on submit. */
-const ORDER = ['name', 'phone', 'city', 'pkg', 'dest', 'destOther', 'days', 'pickup', 'when', 'notes'] as const;
-
-function validateField(key: keyof Values, values: Values): string | undefined {
-  switch (key) {
-    case 'name':
-      return validateName(values.name);
-    case 'phone':
-      return validatePhone(values.phone);
-    case 'city':
-      return validateRequired(values.city, 'your city');
-    case 'pkg':
-      return validateRequired(values.pkg, 'a service');
-    case 'dest':
-      return isTripPackage(values.pkg) && !values.dest
-        ? 'Type where you are going and pick it from the list (or “Somewhere else”).'
-        : undefined;
-    case 'destOther': {
-      if (!isTripPackage(values.pkg) || values.dest !== ELSEWHERE) return undefined;
-      const place = values.destOther.trim();
-      if (place.length < 2) return 'Type the city or town you are going to.';
-      return place.length > 60 ? 'Keep the place name under 60 characters.' : undefined;
-    }
-    case 'days': {
-      if (!isTripPackage(values.pkg) || !values.days.trim()) return undefined;
-      const n = Number(values.days);
-      return Number.isInteger(n) && n >= 1 && n <= 60 ? undefined : 'Enter a number of days from 1 to 60.';
-    }
-    case 'pickup':
-      return validateAddress(values.pickup);
-    case 'notes':
-      return validateOptionalText(values.notes, 500);
-    default:
-      return undefined;
-  }
-}
-
-function packageLabel(value: string): string {
-  return bookingPackages.find((p) => p.value === value)?.label ?? value;
-}
-
-/** The trip for a trip package, as the form shows and saves it (`place`: the place picked from the list of all India). */
-function tripOf(v: Values, place: Place | null) {
-  if (!isTripPackage(v.pkg)) return null;
-  return tripFor(v.pkg, v.city, v.dest, Number(v.days) || 0, v.when, Boolean(v.nonstop), place ?? undefined);
-}
-
-/** The trip as saved: from the view the customer saw (with the train they chose applied). */
-function tripRecordOf(v: Values, view: TripView | null): BookingTrip | null {
-  return view && v.dest ? tripRecord(view, v.destOther) : null;
-}
-
-/** Everything the customer typed, as a WhatsApp message — the outage fallback. */
-function whatsappMessage(v: Values, trip: BookingTrip | null, train?: string, geo?: PickupGeo | null): string {
+/** What the team reads first in the notes, then the customer's own words. */
+function notesOf(v: Values, train: string): string {
   return [
-    `Hi ${site.name}, I would like to book a driver.`,
-    '',
-    `Name: ${v.name}`,
-    `Mobile: ${normalisePhone(v.phone) || v.phone}`,
-    `City: ${v.city}`,
-    `Service: ${packageLabel(v.pkg)}`,
-    trip ? `Trip: ${tripSummary(trip, v.city)}` : null,
-    `Pickup: ${v.pickup}`,
-    geo ? `Pickup on the map: ${mapsLink(geo)}` : null,
-    v.when ? `Preferred time: ${v.when.replace('T', ' ')}` : null,
-    notesOf(v, train) ? `Notes: ${notesOf(v, train)}` : null,
+    v.nonstop && v.pkg === 'one-way-drop' ? NONSTOP_NOTE : '',
+    isMonthly(v.pkg) && v.ask ? 'Plan not decided: tell him both on the call.' : '',
+    isMonthly(v.pkg) && v.day !== 'now' ? 'Start day only, no time given.' : '',
+    train,
+    v.notes.trim(),
   ]
-    .filter((line) => line !== null)
-    .join('\n');
+    .filter(Boolean)
+    .join(' ')
+    .slice(0, 500);
 }
 
+/** One tappable choice: a radio button that looks like a tile. */
+function Choice({ name, checked, onPick, title, sub, badge, className }: {
+  name: string;
+  checked: boolean;
+  onPick: () => void;
+  title: string;
+  sub?: string;
+  badge?: string;
+  className?: string;
+}) {
+  return (
+    <label
+      className={cn(
+        'relative flex min-h-12 cursor-pointer flex-col justify-center rounded-xl border px-3.5 py-2.5',
+        'transition-[background-color,border-color,box-shadow,scale] duration-150 active:scale-[0.98]',
+        'has-focus-visible:outline-accent-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
+        checked ? 'border-accent-text ring-accent-text bg-[#fef3c7] ring-1' : 'border-border-strong bg-bg hover:bg-surface',
+        className,
+      )}
+    >
+      <input type="radio" name={name} checked={checked} onChange={onPick} className="sr-only" />
+      <span className="pr-5 leading-snug font-semibold">{title}</span>
+      {sub && <span className="tabular text-sm font-medium">{sub}</span>}
+      {badge && <span className="text-accent-text text-xs font-semibold">{badge}</span>}
+      {checked && (
+        <span className="bg-accent-text motion-safe:animate-tick absolute top-2.5 right-2.5 flex size-5 items-center justify-center rounded-full text-white">
+          <CheckIcon className="size-3.5" />
+        </span>
+      )}
+    </label>
+  );
+}
+
+/** A question with tiles under it, and its error. */
+function Question({ title, error, children }: { title: string; error?: string; children: ReactNode }) {
+  return (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="font-display mb-3 text-lg font-semibold">{title}</legend>
+      {error && (
+        <p role="alert" className="text-error -mt-1.5 mb-3 text-sm font-semibold">
+          {error}
+        </p>
+      )}
+      {children}
+    </fieldset>
+  );
+}
+
+/**
+ * The booking form: one short screen in four questions — how long, when, where,
+ * and the phone number. Tiles answer with one tap, the price stays on the
+ * button, and the request is saved first; WhatsApp is only a copy.
+ *
+ * `sticky` (the booking pages): the button stays at the bottom of the phone
+ * with Call and WhatsApp next to it, and the choices are kept in the address so
+ * the हिंदी / English link and the Back button do not lose them. The name, the
+ * number and the address never go into it.
+ */
 export function BookingForm({
   id = 'booking-form',
   className,
   headingLevel = 'h2',
-  title = 'Book a verified driver',
-  lede = 'Fill this in and we call you back within minutes to confirm your driver.',
+  title,
+  lang = 'en',
+  city = 'Raipur',
+  pkg = '',
+  sticky = false,
 }: {
   id?: string;
   className?: string;
   headingLevel?: 'h2' | 'h3';
+  /** Left out on the booking pages: their own h1 says it. */
   title?: string;
-  lede?: string;
+  lang?: Lang;
+  /** The city and package this page is about; a link's ?city= and ?pkg= win. */
+  city?: string;
+  pkg?: string;
+  sticky?: boolean;
 }) {
   const Heading = headingLevel as ElementType;
+  const t = bookingText[lang];
 
-  const [values, setValues] = useState<Values>(EMPTY);
-  // The place picked from the list of all India (values.dest === PLACE).
-  const [place, setPlace] = useState<Place | null>(null);
-  const [errors, setErrors] = useState<Errors>({});
-  const [touched, setTouched] = useState<Partial<Record<keyof Values, boolean>>>({});
+  const [values, setValues] = useState<Values>({ ...EMPTY, city, pkg });
+  const [place, setPlace] = useState<Place | null>(null); // dest === PLACE
+  const [geo, setGeo] = useState<PickupGeo | null>(null);
+  /** After the first try every open question shows its error; the number already when he leaves it half done. */
+  const [tried, setTried] = useState(false);
+  const [phoneLeft, setPhoneLeft] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
-  const [failureMessage, setFailureMessage] = useState('');
-  const [submitted, setSubmitted] = useState<Values>(EMPTY);
-  // The exact pickup spot (optional): GPS or the pin on the map.
-  const [pickupGeo, setPickupGeo] = useState<PickupGeo | null>(null);
-  const [submittedGeo, setSubmittedGeo] = useState<PickupGeo | null>(null);
-  const [submittedTrip, setSubmittedTrip] = useState<{ trip: BookingTrip | null; train?: string }>({ trip: null });
+  const [slow, setSlow] = useState(false);
+  /** What was sent, for the confirmation: the form itself is emptied. */
+  const [sent, setSent] = useState<{ v: Values; price: string; when: string; pickup: string; message: string } | null>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
+  const troubleRef = useRef<HTMLDivElement>(null);
+  const cityPicked = useRef(false);
 
   /* Logged-in customers: fill in name and number, and tie the booking to their
      account so it shows under My account. The auth SDK is only fetched when this
@@ -204,43 +269,37 @@ export function BookingForm({
       if (!user || !alive) return;
       const profile = await loadProfile(user.uid).catch(() => null);
       if (!alive) return;
-      setAccount({ uid: user.uid, name: profile?.name || user.displayName || 'you' });
-      if (profile)
-        setValues((v) => ({
-          ...v,
-          name: v.name || profile.name,
-          phone: v.phone || profile.phone,
-        }));
+      setAccount({ uid: user.uid, name: profile?.name || user.displayName || '' });
+      if (profile) setValues((v) => ({ ...v, name: v.name || profile.name, phone: v.phone || profile.phone }));
     })();
     return () => {
       alive = false;
     };
   }, []);
 
-  /* Links can pre-fill the form: /book/?pkg=one-way-drop&city=Raipur&to=nagpur&days=2&nonstop=1&when=2026-10-31T07:00
-     (the One-Way Drop page's "Book this drop"; a place from the list of all India: to=place&place=Prayagraj, Uttar Pradesh), and &note=… for the notes box (the New Car page). Unknown values are ignored. */
+  /* Links open the form with the choice made: /book/?pkg=one-way-drop&city=Raipur&to=nagpur&days=2&nonstop=1&when=2026-12-31T07:00
+     (a place from the list of all India: to=place&place=Prayagraj, Uttar Pradesh), &plan=ask, &note=… for the notes. Unknown values are ignored. */
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const pkg = q.get('pkg') ?? '';
-    const city = q.get('city') ?? '';
-    const to = q.get('to') ?? '';
-    const days = q.get('days') ?? '';
-    const nonstop = q.get('nonstop') === '1' ? '1' : '';
-    const when = q.get('when') ?? '';
-    // A short note from the linking page (e.g. the New Car page: "pick up from the showroom").
-    const note = (q.get('note') ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
+    const get = (key: string) => q.get(key) ?? '';
+    const when = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(get('when'));
+    const linkCity = bookingCities.includes(get('city'));
+    if (linkCity) cityPicked.current = true;
+    const note = get('note').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
     const patch: Partial<Values> = {
+      ...(bookingPackages.some((p) => p.value === get('pkg')) && { pkg: get('pkg') }),
+      ...(linkCity && { city: get('city') }),
+      ...((get('to') === ELSEWHERE || findDestination(get('to'))) && { dest: get('to') }),
+      ...(/^[1-9]\d?$/.test(get('days')) && { days: get('days') }),
+      ...(get('nonstop') === '1' && { nonstop: '1' }),
+      ...(get('plan') === 'ask' && { ask: '1' }),
+      ...(get('when') === 'now' && { day: 'now' }),
+      ...(when && when[0] >= istStamp(Date.now()) && { day: 'date', date: when[1], time: when[2] }),
       ...(note && { notes: note }),
-      ...(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when) && { when }),
-      ...(bookingPackages.some((p) => p.value === pkg) && { pkg }),
-      ...([...cities, ...bookAheadTowns].some((c) => c.name === city) && { city }),
-      ...((to === ELSEWHERE || findDestination(to)) && { dest: to }),
-      ...(/^[1-9]\d?$/.test(days) && { days }),
-      ...(nonstop && { nonstop }),
     };
     if (Object.keys(patch).length) setValues((v) => ({ ...v, ...patch }));
-    const label = (q.get('place') ?? '').trim().slice(0, 60);
-    if (to === PLACE && label)
+    const label = get('place').trim().slice(0, 60);
+    if (get('to') === PLACE && label)
       void findPlaceByLabel(label).then((p) => {
         if (!p) return;
         setPlace(p);
@@ -248,181 +307,205 @@ export function BookingForm({
       });
   }, []);
 
+  // Keep the choices in the address (never the name, number or pickup). Waits for the first choice, so a link is read before it is rewritten.
+  useEffect(() => {
+    if (!sticky || (!values.pkg && !values.day)) return;
+    const q = new URLSearchParams(window.location.search);
+    const keep = (key: string, value: string) => (value ? q.set(key, value) : q.delete(key));
+    const trip = isTripPackage(values.pkg);
+    keep('pkg', values.pkg);
+    keep('plan', isMonthly(values.pkg) && values.ask ? 'ask' : '');
+    keep('city', values.city);
+    keep('when', values.day === 'now' ? 'now' : whenOf(values, Date.now()));
+    keep('to', trip ? values.dest : '');
+    keep('place', trip && values.dest === PLACE && place ? placeLabel(place) : '');
+    keep('days', trip ? values.days : '');
+    keep('nonstop', trip ? values.nonstop : '');
+    window.history.replaceState(null, '', `${window.location.pathname}?${q}`);
+  }, [sticky, values, place]);
+
   // Move focus to the confirmation so screen reader and keyboard users land on it.
   useEffect(() => {
     if (status === 'success') successRef.current?.focus();
   }, [status]);
 
-  const baseTrip = useMemo(() => tripOf(values, place), [values, place]);
+  useEffect(() => {
+    if (status === 'error' || slow) troubleRef.current?.scrollIntoView({ block: 'center' });
+  }, [status, slow]);
+
+  const now = Date.now();
+  const when = whenOf(values, now);
+  const tile = tileOf(values.pkg);
+  const baseTrip = useMemo(
+    () =>
+      isTripPackage(values.pkg)
+        ? tripFor(values.pkg, values.city, values.dest, Number(values.days) || 0, when, Boolean(values.nonstop), place ?? undefined)
+        : null,
+    [values.pkg, values.city, values.dest, values.days, values.nonstop, when, place],
+  );
   // The real trains home for the drop date (one-way drops); `trip` has the chosen one applied.
   const rail = useReturnTrains(baseTrip, values.city);
   const trip = rail.view;
-  const tripRec = tripRecordOf(values, trip);
-  const train = trainNote(trip);
+  const tripRec = trip && values.dest ? tripRecord(trip, values.destOther) : null;
 
-  const set = (key: keyof Values) => (value: string) => {
-    const next = { ...values, [key]: value };
-    setValues(next);
-    // Once a field has been touched, clear its error as soon as it becomes valid.
-    if (touched[key]) {
-      setErrors((e) => ({ ...e, [key]: validateField(key, next) }));
-    }
-  };
+  /** What it costs, as shown on the button and in the confirmation; '' = told on the call. */
+  const price = trip
+    ? tripRec && tripRec.estFrom > 0
+      ? t.about(rupeeRange(tripRec.estFrom, tripRec.estTo))
+      : ''
+    : isMonthly(values.pkg) && !values.ask
+      ? t.plans[values.pkg]![1]
+      : TILES.includes(tile)
+        ? t.tiles[tile]![1]
+        : '';
+  const service = trip ? (trip.kind === 'round' ? t.roundTrip : t.oneWay) : (t.tiles[tile]?.[0] ?? '');
 
-  const blur = (key: keyof Values) => () => {
-    setTouched((t) => ({ ...t, [key]: true }));
-    setErrors((e) => ({ ...e, [key]: validateField(key, values) }));
+  const update = (patch: Partial<Values>) => setValues((v) => ({ ...v, ...patch }));
+  const phoneError = validateField('phone', values, geo, t, now);
+  const errorsNow = (): Errors => Object.fromEntries(ORDER.map((k) => [k, validateField(k, values, geo, t, now)]));
+  const errors: Errors = tried ? errorsNow() : phoneLeft && values.phone ? { phone: phoneError } : {};
+  const setSpot = (g: PickupGeo | null) => {
+    setGeo(g);
+    const near = g && !cityPicked.current ? nearestCity(g) : undefined;
+    if (near) update({ city: near });
   };
+  const pickTile = (id: string) =>
+    update(
+      id === 'outside'
+        ? { pkg: 'outstation' }
+        : id === 'monthly'
+          ? { pkg: 'monthly-basic', ask: '1' }
+          : // A night driver starts at night: a time chosen for another package may not fit.
+            { pkg: id, ...(id === 'night-driver' && values.time < '20:00' && { time: '' }) },
+    );
+
+  /** What he has filled in, as one WhatsApp message: the copy after saving, or the request itself. */
+  const message = (hello: string) =>
+    [
+      hello,
+      ...[
+        [t.tripRow, tripRec ? tripSummary(tripRec, values.city) : service],
+        [t.price, price],
+        [t.whenRow, whenWords(values, t, lang, now)],
+        [t.pickupRow, values.pickup.trim() || geo ? where(values) : ''],
+        [t.pin, geo ? mapsLink(geo) : ''],
+        [t.mobileRow, normalisePhone(values.phone)],
+        [t.nameRow, values.name.trim()],
+        [t.notesRow, values.notes.trim()],
+      ]
+        .filter(([, value]) => value)
+        .map(([label, value]) => `${label}: ${value}`),
+    ].join('\n');
+  const where = (v: Values) => [v.pickup.trim(), cityLabel(v.city, lang)].filter(Boolean).join(', ');
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === 'submitting') return; // double-submit guard
 
-    const next: Errors = {};
-    for (const key of ORDER) next[key] = validateField(key, values);
-    setErrors(next);
-    setTouched(Object.fromEntries(ORDER.map((k) => [k, true])));
-
-    if (!isClean(next)) {
-      const first = firstErrorField(next, ORDER);
-      if (first) {
-        formRef.current
-          ?.querySelector<HTMLElement>(`[name="${first}"]`)
-          ?.focus();
-      }
+    const found = errorsNow();
+    setTried(true);
+    if (!isClean(found)) {
+      const first = firstErrorField(found, ORDER);
+      const field = formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`);
+      field?.focus({ preventScroll: true });
+      field?.closest('fieldset, div')?.scrollIntoView({ block: 'center' });
       return;
     }
 
     setStatus('submitting');
-    const sentTrip = tripRec;
-    const sentTrain = train;
+    const slowTimer = setTimeout(() => setSlow(true), SLOW_MS);
+    const pickup = pickupOf(values, geo);
     const result = await submitDoc('bookings', {
       name: values.name.trim(),
       phone: normalisePhone(values.phone),
       city: values.city,
       package: values.pkg,
-      pickup: values.pickup.trim(),
-      ...(pickupGeo && { pickupGeo }),
-      preferredTime: values.when || '',
-      notes: notesOf(values, sentTrain),
-      ...(sentTrip && { trip: sentTrip }),
+      pickup,
+      ...(geo && { pickupGeo: geo }),
+      preferredTime: whenOf(values, Date.now()),
+      notes: notesOf(values, trainNote(trip)),
+      ...(tripRec && { trip: tripRec }),
       ...(account && { customerUid: account.uid }),
     });
+    clearTimeout(slowTimer);
+    setSlow(false);
 
     if (result.ok) {
-      setSubmitted(values);
-      setSubmittedGeo(pickupGeo);
-      setPickupGeo(null);
-      setSubmittedTrip({ trip: sentTrip, ...(sentTrain && { train: sentTrain }) });
+      setSent({
+        v: values,
+        price,
+        when: whenWords(values, t, lang, Date.now()),
+        pickup: where(values),
+        message: message(t.waSent),
+      });
       setStatus('success');
-      setValues(account ? { ...EMPTY, name: values.name, phone: values.phone } : EMPTY);
+      setValues({ ...EMPTY, city: values.city, ...(account && { name: values.name, phone: values.phone }) });
       setPlace(null);
-      setTouched({});
-      setErrors({});
-    } else {
-      setFailureMessage(result.message);
-      setStatus('error');
-    }
+      setGeo(null);
+      setTried(false);
+      setPhoneLeft(false);
+    } else setStatus('error');
   }
 
   /* ------------------------------------------------------------- success -- */
 
-  if (status === 'success') {
+  if (status === 'success' && sent) {
+    const callButton = (
+      <ButtonAnchor key="call" href={telHref} variant={sent.v.day === 'now' ? 'primary' : 'outline'} fullWidth>
+        <PhoneIcon className="size-4" />
+        {t.callUs}
+      </ButtonAnchor>
+    );
+    const copyButton = (
+      <div key="copy">
+        <ButtonAnchor
+          href={waHref(sent.message)}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="outline"
+          fullWidth
+        >
+          <WhatsappIcon className="size-4" />
+          {t.sendCopy}
+        </ButtonAnchor>
+        <p className="text-fg-subtle mt-1.5 text-center text-sm">{t.sendCopyNote}</p>
+      </div>
+    );
     return (
       <Card id={id} className={cn('scroll-mt-28', className)}>
-        <div ref={successRef} tabIndex={-1} className="focus:outline-none">
-          <span className="bg-success-subtle text-success flex size-12 items-center justify-center rounded-full">
-            <CheckCircleIcon className="size-7" />
+        <div ref={successRef} tabIndex={-1} className="scroll-mt-28 focus:outline-none">
+          <span className="bg-success flex size-14 items-center justify-center rounded-full text-white">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-8">
+              <path d="m5.5 12.5 4.5 4.5 8.5-9.5" pathLength={1} className="motion-safe:animate-draw" />
+            </svg>
           </span>
+          <Heading className="text-display-sm mt-5">{t.success}</Heading>
+          <p className="mt-2 font-semibold">{t.successCall(formatPhone(normalisePhone(sent.v.phone)))}</p>
+          <p className="text-fg-muted mt-1 text-[0.9375rem]">{t.successNote}</p>
 
-          <Heading className="text-display-sm mt-5">Booking request received</Heading>
-          <p className="text-fg-muted mt-2 text-[0.9375rem]">
-            Thanks {submitted.name.split(' ')[0]} — our dispatch team has your request and
-            will call you on{' '}
-            <span className="tabular text-fg font-semibold">
-              {formatPhone(normalisePhone(submitted.phone))}
-            </span>{' '}
-            within a few minutes to confirm your driver.
-          </p>
-
-          <dl className="border-border bg-bg-subtle mt-6 grid gap-x-6 gap-y-3 rounded-xl border p-4 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-fg-subtle">Service</dt>
-              <dd className="mt-0.5 font-semibold">{packageLabel(submitted.pkg)}</dd>
-            </div>
-            <div>
-              <dt className="text-fg-subtle">City</dt>
-              <dd className="mt-0.5 font-semibold">{submitted.city}</dd>
-            </div>
-            {submittedTrip.trip && (
-              <div className="sm:col-span-2">
-                <dt className="text-fg-subtle">Trip</dt>
-                <dd className="mt-0.5 font-semibold">{tripSummary(submittedTrip.trip, submitted.city)}</dd>
+          <dl className="border-border bg-bg-subtle mt-6 grid gap-3 rounded-xl border p-4 text-sm">
+            {[
+              [t.tripRow, isTripPackage(sent.v.pkg) ? t.tiles.outside![0] : t.tiles[tileOf(sent.v.pkg)]![0]],
+              [t.whenRow, sent.when],
+              [t.pickupRow, sent.pickup],
+              [t.price, !sent.price ? t.onCall : isMonthly(sent.v.pkg) ? sent.price : `${sent.price} · ${t.payAfter}`],
+            ].map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4">
+                <dt className="text-fg-subtle shrink-0">{label}</dt>
+                <dd className="tabular text-right font-semibold">{value}</dd>
               </div>
-            )}
-            <div className="sm:col-span-2">
-              <dt className="text-fg-subtle">Pickup</dt>
-              <dd className="mt-0.5 font-semibold">
-                {submitted.pickup}
-                {submittedGeo && (
-                  <a
-                    href={mapsLink(submittedGeo)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-accent-text ml-2 text-sm font-normal underline underline-offset-2"
-                  >
-                    location pinned
-                  </a>
-                )}
-              </dd>
-            </div>
-            {submitted.when && (
-              <div className="sm:col-span-2">
-                <dt className="text-fg-subtle">Preferred time</dt>
-                <dd className="tabular mt-0.5 font-semibold">
-                  {submitted.when.replace('T', ' at ')}
-                </dd>
-              </div>
-            )}
+            ))}
           </dl>
 
-          <p className="text-fg-subtle mt-5 text-sm">
-            {account ? (
-              <>
-                You can follow this booking in{' '}
-                <a href="/account/" className="text-accent-text font-semibold underline underline-offset-4">
-                  My account
-                </a>
-                .{' '}
-              </>
-            ) : null}
-            Need it sooner, or something to add? Reach us directly — we are available 24/7.
-          </p>
-
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <ButtonAnchor href={telHref} fullWidth className="sm:w-auto">
-              <PhoneIcon className="size-4" />
-              Call {formatPhone(site.phone)}
-            </ButtonAnchor>
-            <ButtonAnchor
-              href={waHref(whatsappMessage(submitted, submittedTrip.trip, submittedTrip.train, submittedGeo))}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="outline"
-              fullWidth
-              className="sm:w-auto"
-            >
-              <WhatsappIcon className="size-4" />
-              Send on WhatsApp too
-            </ButtonAnchor>
-          </div>
+          {/* Needed now: the call is the quicker next step. Otherwise the copy on WhatsApp. */}
+          <div className="mt-5 flex flex-col gap-3">{sent.v.day === 'now' ? [callButton, copyButton] : [copyButton, callButton]}</div>
 
           <button
             type="button"
             onClick={() => setStatus('idle')}
-            className="text-fg-subtle hover:text-fg mt-5 rounded-lg text-sm font-medium underline underline-offset-4"
+            className="text-fg-subtle hover:text-fg mt-4 min-h-11 rounded-lg text-sm font-medium underline underline-offset-4"
           >
-            Make another booking
+            {t.another}
           </button>
         </div>
       </Card>
@@ -432,56 +515,246 @@ export function BookingForm({
   /* ---------------------------------------------------------------- form -- */
 
   const submitting = status === 'submitting';
+  const date = dateOf(values, now);
+  const times = date && !isMonthly(values.pkg) ? openTimes(date, now, values.pkg === 'night-driver') : [];
+  // A time from a link may lie between the half hours.
+  const linkTime = values.time && !times.some((g) => g.times.includes(values.time)) ? values.time : '';
+  const readBack = values.day === 'now' ? '' : whenWords(values, t, lang, now);
+  const served = cities.some((c) => c.name === values.city);
+  const minDays = trip?.minDays ?? 1;
+  // A package only links lead to (hospital, wedding) gets its own tile.
+  const tiles = tile && !TILES.includes(tile) ? [tile, ...TILES] : TILES;
+  const contact = (
+    <div className="mt-3 flex flex-wrap gap-2">
+      <ButtonAnchor href={waHref(message(t.waNew))} target="_blank" rel="noopener noreferrer" size="sm">
+        <WhatsappIcon className="size-4" />
+        {t.whatsapp}
+      </ButtonAnchor>
+      <ButtonAnchor href={telHref} variant="outline" size="sm">
+        <PhoneIcon className="size-4" />
+        {formatPhone(site.phone)}
+      </ButtonAnchor>
+    </div>
+  );
 
   return (
     <Card id={id} className={cn('scroll-mt-28', className)}>
-      <Heading className="text-display-sm">{title}</Heading>
-      <p className="text-fg-muted mt-2 text-[0.9375rem]">{lede}</p>
-      <p className="text-fg-subtle mt-2 text-sm">
-        {account ? (
-          <>
-            Logged in as <strong className="text-fg">{account.name}</strong> — this booking will show in{' '}
-            <a href="/account/" className="underline underline-offset-4">
-              My account
-            </a>
-            .
-          </>
-        ) : (
-          <>
-            No account needed.{' '}
-            <a href="/account/" className="underline underline-offset-4">
-              Log in
-            </a>{' '}
-            to track your bookings.
-          </>
-        )}
-      </p>
+      {title && (
+        <div className="mb-6">
+          <Heading className="text-display-sm">{title}</Heading>
+          <p className="text-fg-muted mt-1.5 text-[0.9375rem]">{t.lede}</p>
+        </div>
+      )}
+      {account?.name && <p className="text-fg-subtle mb-6 text-sm">{t.loggedIn(account.name)}</p>}
 
-      <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-6">
+      <form ref={formRef} onSubmit={onSubmit} noValidate>
         {/* Disabling the fieldset freezes every control while the write is in flight. */}
-        <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Your name" name="name" required error={errors.name}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="text"
-                  autoComplete="name"
-                  placeholder="e.g. Ramesh Sahu"
-                  value={values.name}
-                  onChange={(e) => set('name')(e.target.value)}
-                  onBlur={blur('name')}
+        <fieldset disabled={submitting} className="m-0 flex min-w-0 flex-col gap-8 border-0 p-0">
+          <Question title={t.tripTitle} error={errors.pkg}>
+            <div className="grid grid-cols-2 gap-2.5">
+              {tiles.map((x) => (
+                <Choice
+                  key={x}
+                  name="pkg"
+                  checked={tile === x}
+                  onPick={() => pickTile(x)}
+                  title={t.tiles[x]![0]}
+                  sub={t.tiles[x]![1]}
+                  badge={x === '3-hours-600' ? t.popular : undefined}
+                  className={x === 'monthly' || !TILES.includes(x) ? 'col-span-2' : undefined}
                 />
-              )}
-            </Field>
+              ))}
+            </div>
+            {tile === 'monthly' && (
+              <div className="border-border bg-bg-subtle motion-safe:animate-panel mt-2.5 rounded-xl border p-4">
+                <p className="mb-2.5 text-sm font-semibold">{t.planTitle}</p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {Object.entries(t.plans).map(([x, [label, sub]]) => (
+                    <Choice
+                      key={x}
+                      name="plan"
+                      checked={values.ask ? x === 'ask' : values.pkg === x}
+                      onPick={() => update(x === 'ask' ? { pkg: 'monthly-basic', ask: '1' } : { pkg: x, ask: '' })}
+                      title={label}
+                      sub={sub}
+                    />
+                  ))}
+                </div>
+                <p className="text-fg-muted mt-2.5 text-sm">{t.joining}</p>
+              </div>
+            )}
 
-            <Field
-              label="Mobile number"
-              name="phone"
-              required
-              error={errors.phone}
-              hint="We call this number to confirm."
-            >
+            {trip && (
+              <div className="border-border bg-bg-subtle motion-safe:animate-panel mt-2.5 grid gap-4 rounded-xl border p-4">
+                <div className="grid grid-cols-2 gap-2">
+                  <Choice name="way" checked={trip.kind === 'round'} onPick={() => update({ pkg: 'outstation' })} title={t.roundTrip} />
+                  <Choice name="way" checked={trip.kind === 'one-way'} onPick={() => update({ pkg: 'one-way-drop', days: '' })} title={t.oneWay} />
+                </div>
+                <Field label={t.where} name="dest" error={errors.dest}>
+                  {(p) => (
+                    <PlacePicker
+                      field={p}
+                      city={values.city}
+                      value={{ dest: values.dest, place, other: values.destOther }}
+                      placeholder={t.wherePlaceholder}
+                      onChange={(v) => {
+                        setPlace(v.place);
+                        // Farther may need more days than were chosen for the last place.
+                        update({ dest: v.dest, destOther: v.other, days: '' });
+                      }}
+                    />
+                  )}
+                </Field>
+                {trip.kind === 'round' && (
+                  <Field label={t.days} name="days" error={errors.days}>
+                    {(p) => (
+                      <Select {...p} value={values.days} onChange={(e) => update({ days: e.target.value })}>
+                        <option value="">{t.chooseDays}</option>
+                        {Array.from({ length: 30 }, (_, i) => minDays + i).map((n) => (
+                          <option key={n} value={n}>
+                            {t.day(n)}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
+                  </Field>
+                )}
+                {trip.kind === 'one-way' && values.nonstop && (
+                  <label className="flex items-start gap-3 text-sm font-semibold">
+                    <input type="checkbox" checked onChange={() => update({ nonstop: '' })} className="mt-0.5 size-4" />
+                    {t.nonstop}
+                  </label>
+                )}
+                <TripEstimate
+                  view={trip}
+                  rail={rail}
+                  city={values.city}
+                  elsewhere={values.dest === ELSEWHERE}
+                  onUseLocal={() => update({ pkg: 'local-full-day' })}
+                />
+              </div>
+            )}
+
+            <p className="text-fg-subtle mt-2.5 text-sm">{t.chargeNote}</p>
+            <p className="mt-1 flex flex-wrap gap-x-5 text-sm">
+              <a href={waHref(t.weddingMessage)} target="_blank" rel="noopener noreferrer" className="text-accent-text inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                {t.wedding}
+              </a>
+              <a href={telHref} className="text-accent-text inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                {t.hospital}
+              </a>
+            </p>
+          </Question>
+
+          <Question title={tile === 'monthly' ? t.startTitle : t.whenTitle} error={errors.day}>
+            <div className="grid grid-cols-2 gap-2.5">
+              {Object.entries(t.whenChoices).map(([x, label]) => (
+                <Choice
+                  key={x}
+                  name="day"
+                  checked={values.day === x}
+                  onPick={() => update({ day: x, ...(x === 'today' && { time: '' }) })}
+                  title={label}
+                />
+              ))}
+            </div>
+            {values.day === 'now' && <p className="text-fg-muted mt-2.5 text-sm">{served ? t.arrival : t.bookAhead}</p>}
+            {values.day && values.day !== 'now' && (
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {values.day === 'date' && (
+                  <Field label={t.date} name="date" error={errors.date}>
+                    {(p) => <Input {...p} type="date" min={istDay(now)} value={values.date} onChange={(e) => update({ date: e.target.value })} />}
+                  </Field>
+                )}
+                {!isMonthly(values.pkg) &&
+                  date &&
+                  (times.length || linkTime ? (
+                    <Field label={t.time} name="time" error={errors.time}>
+                      {(p) => (
+                        <Select {...p} value={values.time} onChange={(e) => update({ time: e.target.value })}>
+                          <option value="">{t.chooseTime}</option>
+                          {linkTime && <option value={linkTime}>{timeWords(linkTime, lang)}</option>}
+                          {times.map((g) => (
+                            <optgroup key={g.id} label={t.timeGroups[g.id]}>
+                              {g.times.map((x) => (
+                                <option key={x} value={x}>
+                                  {timeWords(x, lang)}
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
+                  ) : (
+                    <p className="text-error text-sm">{t.noTimeLeft}</p>
+                  ))}
+              </div>
+            )}
+            {readBack && (
+              <p className="text-success mt-3 flex items-center gap-2 text-sm font-semibold" aria-live="polite">
+                <CalendarIcon className="size-4 shrink-0" />
+                {readBack}
+              </p>
+            )}
+          </Question>
+
+          <Question title={t.pickup}>
+            <div className="grid gap-3 sm:grid-cols-[1fr_1.6fr]">
+              <Field label={t.city} name="city">
+                {(p) => (
+                  <Select
+                    {...p}
+                    value={values.city}
+                    onChange={(e) => {
+                      cityPicked.current = true;
+                      update({ city: e.target.value });
+                    }}
+                  >
+                    {bookingCities.slice(0, cities.length).map((c) => (
+                      <option key={c} value={c}>
+                        {cityLabel(c, lang)}
+                      </option>
+                    ))}
+                    <optgroup label={t.otherTowns}>
+                      {bookingCities.slice(cities.length).map((c) => (
+                        <option key={c} value={c}>
+                          {cityLabel(c, lang)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </Select>
+                )}
+              </Field>
+              <Field
+                label={t.area}
+                name="pickup"
+                error={errors.pickup}
+                hint={values.city === OTHER_PLACE ? t.pickupOther : undefined}
+              >
+                {(p) => (
+                  <Input
+                    {...p}
+                    type="text"
+                    autoComplete="street-address"
+                    list={`${id}-areas`}
+                    placeholder={t.pickupPlaceholder}
+                    value={values.pickup}
+                    onChange={(e) => update({ pickup: e.target.value })}
+                  />
+                )}
+              </Field>
+              <datalist id={`${id}-areas`}>
+                {areasOf(values.city, lang).map((a) => (
+                  <option key={a} value={a} />
+                ))}
+              </datalist>
+            </div>
+            <PickupLocation city={values.city} value={geo} onChange={setSpot} text={t} />
+          </Question>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t.phone} name="phone" error={errors.phone} hint={phoneError ? t.phoneHint : <span className="text-success font-semibold">✓ {t.phoneHint}</span>}>
               {(p) => (
                 <Input
                   {...p}
@@ -489,264 +762,90 @@ export function BookingForm({
                   inputMode="numeric"
                   autoComplete="tel"
                   maxLength={14}
-                  placeholder="10-digit mobile"
+                  placeholder={t.phonePlaceholder}
                   value={values.phone}
-                  onChange={(e) => set('phone')(e.target.value)}
-                  onBlur={blur('phone')}
+                  onChange={(e) => update({ phone: e.target.value })}
+                  onBlur={() => setPhoneLeft(true)}
                 />
               )}
             </Field>
-
-            <Field label="City" name="city" required error={errors.city}>
-              {(p) => (
-                <Select
-                  {...p}
-                  value={values.city}
-                  onChange={(e) => set('city')(e.target.value)}
-                  onBlur={blur('city')}
-                >
-                  <option value="">Select your city</option>
-                  {cities.map((c) => (
-                    <option key={c.slug} value={c.name}>
-                      {c.name}
-                    </option>
-                  ))}
-                  <optgroup label="Book ahead: we confirm time and price on the call">
-                    {bookAheadTowns.map((t) => (
-                      <option key={t.slug} value={t.name}>
-                        {t.name}
-                      </option>
-                    ))}
-                    <option value={OTHER_PLACE}>{OTHER_PLACE}</option>
-                  </optgroup>
-                </Select>
-              )}
-            </Field>
-
-            <Field label="Service needed" name="pkg" required error={errors.pkg}>
-              {(p) => (
-                <Select
-                  {...p}
-                  value={values.pkg}
-                  onChange={(e) => set('pkg')(e.target.value)}
-                  onBlur={blur('pkg')}
-                >
-                  <option value="">Select a service</option>
-                  {bookingPackages.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-
-            {trip && (
-              <div className="border-border bg-bg-subtle grid gap-4 rounded-xl border p-4 sm:col-span-2 sm:grid-cols-2">
-                <Field
-                  label={trip.kind === 'round' ? 'Where to?' : 'Drop the car in'}
-                  name="dest"
-                  required
-                  error={errors.dest ?? errors.destOther}
-                  className="sm:col-span-2"
-                >
-                  {(p) => (
-                    <PlacePicker
-                      field={p}
-                      city={values.city}
-                      value={{ dest: values.dest, place, other: values.destOther }}
-                      onChange={(v) => {
-                        setPlace(v.place);
-                        const next = { ...values, dest: v.dest, destOther: v.other };
-                        setValues(next);
-                        if (touched.dest)
-                          setErrors((e) => ({ ...e, dest: validateField('dest', next), destOther: validateField('destOther', next) }));
-                      }}
-                      onBlur={blur('dest')}
-                    />
-                  )}
-                </Field>
-
-                <Field
-                  label={trip.kind === 'round' ? 'Days of the trip' : 'Driving days'}
-                  name="days"
-                  optionalLabel
-                  error={errors.days}
-                  hint={
-                    !trip.km
-                      ? 'How many days you need the driver.'
-                      : trip.kind === 'round'
-                        ? `At least ${trip.minDays} for this distance — add the days you stay.`
-                        : `At least ${trip.minDays} for this distance — add days if you stop on the way.`
-                  }
-                >
-                  {(p) => (
-                    <Input
-                      {...p}
-                      type="number"
-                      inputMode="numeric"
-                      min={trip.minDays}
-                      max={60}
-                      step={1}
-                      placeholder={String(trip.minDays)}
-                      value={values.days}
-                      onChange={(e) => set('days')(e.target.value)}
-                      onBlur={blur('days')}
-                    />
-                  )}
-                </Field>
-
-                <Field
-                  label="Driver leaves on"
-                  name="when"
-                  optionalLabel
-                  hint={
-                    trip.kind === 'one-way'
-                      ? 'Date & time: they decide which train he catches home. Blank: we assume 7 AM.'
-                      : 'Date & time the trip starts.'
-                  }
-                >
-                  {(p) => (
-                    <Input
-                      {...p}
-                      type="datetime-local"
-                      value={values.when}
-                      onChange={(e) => set('when')(e.target.value)}
-                    />
-                  )}
-                </Field>
-
-                {trip.kind === 'one-way' && (
-                  <label className="flex items-start gap-3 text-sm sm:col-span-2">
-                    <input
-                      type="checkbox"
-                      name="nonstop"
-                      checked={Boolean(values.nonstop)}
-                      onChange={(e) => set('nonstop')(e.target.checked ? '1' : '')}
-                      className="mt-0.5 size-4"
-                    />
-                    <span>
-                      <span className="font-semibold">Drive day and night</span>
-                      <span className="text-fg-muted block">
-                        No overnight rest, so he gets there sooner — the same price for the driving.
-                      </span>
-                    </span>
-                  </label>
-                )}
-
-                <TripEstimate
-                  view={trip}
-                  rail={rail}
-                  dateField="when"
-                  city={values.city}
-                  elsewhere={values.dest === ELSEWHERE}
-                  onUseLocal={() => setValues((v) => ({ ...v, pkg: 'local-full-day' }))}
-                  className="sm:col-span-2"
-                />
-              </div>
-            )}
-
-            <Field
-              label="Pickup address"
-              name="pickup"
-              required
-              error={errors.pickup}
-              hint={values.city === OTHER_PLACE ? 'Write your town or village too. We call you to confirm the time and price.' : undefined}
-              className="sm:col-span-2"
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  type="text"
-                  autoComplete="street-address"
-                  placeholder="House / street, area, landmark"
-                  value={values.pickup}
-                  onChange={(e) => set('pickup')(e.target.value)}
-                  onBlur={blur('pickup')}
-                />
-              )}
-            </Field>
-            <PickupLocation city={values.city} value={pickupGeo} onChange={setPickupGeo} className="sm:col-span-2 -mt-2" />
-
-            {/* Trips ask for the start in the trip box above: it changes the estimate. */}
-            {!trip && (
-              <Field
-                label="Preferred date & time"
-                name="when"
-                optionalLabel
-                hint="Leave blank if you need a driver now."
-              >
-                {(p) => (
-                  <Input
-                    {...p}
-                    type="datetime-local"
-                    value={values.when}
-                    onChange={(e) => set('when')(e.target.value)}
-                  />
-                )}
-              </Field>
-            )}
-
-            <Field
-              label="Anything else?"
-              name="notes"
-              optionalLabel
-              error={errors.notes}
-              hint="Automatic car, hospital visit, extra stops…"
-            >
-              {(p) => (
-                <Textarea
-                  {...p}
-                  rows={2}
-                  maxLength={500}
-                  value={values.notes}
-                  onChange={(e) => set('notes')(e.target.value)}
-                  onBlur={blur('notes')}
-                />
-              )}
+            <Field label={t.name} name="name" error={errors.name}>
+              {(p) => <Input {...p} type="text" autoComplete="name" maxLength={60} value={values.name} onChange={(e) => update({ name: e.target.value })} />}
             </Field>
           </div>
 
+          <details open={values.notes ? true : undefined} className="-mt-4">
+            <summary className="text-accent-text flex min-h-11 cursor-pointer items-center text-sm font-semibold underline underline-offset-4">
+              {t.addNote}
+            </summary>
+            <Field label={t.notesRow} name="notes" error={errors.notes} className="mt-1">
+              {(p) => <Textarea {...p} rows={2} maxLength={400} value={values.notes} onChange={(e) => update({ notes: e.target.value })} />}
+            </Field>
+          </details>
+        </fieldset>
+
+        <div ref={troubleRef} className="scroll-mb-28">
           {status === 'error' && (
-            <Alert tone="error" title="We could not save that" className="mt-6">
-              <p>{failureMessage}</p>
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                <ButtonAnchor
-                  href={waHref(whatsappMessage(values, tripRec, train, pickupGeo))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  size="sm"
-                >
-                  <WhatsappIcon className="size-4" />
-                  Send on WhatsApp
-                </ButtonAnchor>
-                <ButtonAnchor href={telHref} variant="outline" size="sm">
-                  <PhoneIcon className="size-4" />
-                  Call {formatPhone(site.phone)}
-                </ButtonAnchor>
-              </div>
+            <Alert tone="error" title={t.failed} className="mt-6">
+              <p>{t.failedHelp}</p>
+              {contact}
             </Alert>
           )}
+          {slow && (
+            <Alert tone="info" className="mt-6">
+              <p>{t.slow}</p>
+              {contact}
+            </Alert>
+          )}
+        </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button
-              type="submit"
-              size="lg"
-              loading={submitting}
-              loadingText="Sending…"
-              className="w-full sm:w-auto"
-            >
-              {status === 'error' ? 'Try again' : 'Request my driver'}
-            </Button>
-            <p className="text-fg-subtle text-sm">
-              No payment now. We confirm on call before dispatching.
-            </p>
-          </div>
-        </fieldset>
+        {isClean(errors) ? (
+          <p className="text-fg-muted mt-6 text-sm">{t.noPayment}</p>
+        ) : (
+          <p className="text-error mt-6 text-sm font-semibold">{t.missing}</p>
+        )}
+        <div
+          className={cn(
+            'flex gap-2',
+            sticky
+              ? 'border-border bg-bg/95 fixed inset-x-0 bottom-0 z-30 border-t px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:static lg:mt-3 lg:border-0 lg:p-0'
+              : 'mt-3',
+          )}
+        >
+          {/* Never greyed out: with something missing, a tap goes to it and says what. */}
+          <Button type="submit" loading={submitting} loadingText={t.sending} className="h-auto! min-h-13 flex-1 flex-col gap-0! px-3! py-1.5 leading-tight whitespace-normal!">
+            <span className="text-base">{t.request}</span>
+            {service && (
+              // The key makes a new choice fade in, so the eye catches that the price changed.
+              <span key={service + price} className="tabular motion-safe:animate-fade text-[0.8125rem] font-medium">
+                {service}
+                {price && ` · ${price}`}
+              </span>
+            )}
+          </Button>
+          {sticky && (
+            <>
+              <ButtonAnchor href={telHref} variant="outline" aria-label={t.callUs} className="h-13! flex-col gap-0.5! px-3! text-xs! lg:hidden">
+                <PhoneIcon className="size-5" />
+                {t.call}
+              </ButtonAnchor>
+              <ButtonAnchor
+                href={waHref(message(t.waNew))}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outline"
+                className="h-13! flex-col gap-0.5! px-3! text-xs! lg:hidden"
+              >
+                <WhatsappIcon className="size-5" />
+                {t.whatsapp}
+              </ButtonAnchor>
+            </>
+          )}
+        </div>
 
         {/* Politely announces progress without stealing focus. */}
         <p aria-live="polite" className="sr-only">
-          {submitting ? 'Sending your booking request.' : ''}
+          {submitting ? t.sending : ''}
         </p>
       </form>
     </Card>

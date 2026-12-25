@@ -215,11 +215,8 @@ export default async function PlacePage({ params }: Props) {
 
       <LocalBooking
         where={p.name}
-        note={
-          far
-            ? `Choose ${p.name} as your city — we call you back to confirm the time and price.`
-            : undefined
-        }
+        city={far ? p.name : p.city.name}
+        note={far ? 'Please book ahead. We call you to confirm the time and price.' : undefined}
       />
 
       <Section
@@ -228,7 +225,7 @@ export default async function PlacePage({ params }: Props) {
         title={`Driver charges in ${p.name}`}
         lede={far ? `Our usual prices. For ${p.name} we tell you any travel charge and the arrival time on the call.` : undefined}
       >
-        <PricingCards compact noArrivalPromise={far} />
+        <PricingCards compact noArrivalPromise={far} city={far ? p.name : p.city.name} />
       </Section>
 
       <Section tone="subtle" id="faq" eyebrow="Questions" title={`Hiring a driver in ${p.name}`}>

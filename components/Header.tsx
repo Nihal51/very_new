@@ -7,7 +7,14 @@ import { LogoLink } from '@/components/Logo';
 import { ButtonAnchor, ButtonLink, buttonStyles } from '@/components/ui/Button';
 import { CloseIcon, MenuIcon, PhoneIcon } from '@/components/icons';
 import { cn } from '@/lib/cn';
-import { formatPhone, nav, site, telHref } from '@/lib/site';
+import { asset, formatPhone, nav, site, telHref } from '@/lib/site';
+
+/** This page in the other language, or that language's home page when it has no twin. */
+function otherLanguage(path: string): string {
+  const hi = /^\/hi(\/.*)$/.exec(path);
+  if (hi) return hi[1]!;
+  return path === '/' || path === '/book/' || path === '/driving-lessons/' || /^\/cities\/[^/]+\/$/.test(path) ? `/hi${path}` : '/hi/';
+}
 
 /**
  * Sticky site header with a mobile drawer.
@@ -45,6 +52,7 @@ export function Header() {
     setOpen(false);
   }, [pathname]);
 
+  const hindi = pathname.startsWith('/hi/');
   const isActive = (href: string) => pathname === href || pathname.startsWith(href);
 
   return (
@@ -75,6 +83,21 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* A plain link; with choices already made on the booking form (they are in the address), it carries them over. */}
+          <a
+            href={asset(otherLanguage(pathname))}
+            hrefLang={hindi ? 'en-IN' : 'hi-IN'}
+            lang={hindi ? 'en' : 'hi'}
+            onClick={(e) => {
+              if (!window.location.search) return;
+              e.preventDefault();
+              window.location.assign(e.currentTarget.href + window.location.search);
+            }}
+            className="text-fg hover:bg-surface flex h-11 items-center rounded-xl px-3 text-[0.9375rem] font-semibold"
+          >
+            {hindi ? 'English' : 'हिंदी'}
+          </a>
+
           {/* Phone + Book stay out of the top bar until the 1024px desktop
               layout, where the nav appears and there is room. Below that they
               would crowd the menu button and overflow on large phones sitting
@@ -93,8 +116,8 @@ export function Header() {
               <span className="tabular">{formatPhone(site.phone)}</span>
             </ButtonAnchor>
 
-            <ButtonLink href="/book/" size="sm">
-              Book a driver
+            <ButtonLink href={hindi ? '/hi/book/' : '/book/'} size="sm">
+              {hindi ? 'ड्राइवर बुक करें' : 'Book a driver'}
             </ButtonLink>
           </div>
 
@@ -178,8 +201,8 @@ export function Header() {
         </nav>
 
         <div className="border-border flex shrink-0 flex-col gap-2 border-t p-4">
-          <Link href="/book/" className={buttonStyles({ fullWidth: true })}>
-            Book a driver
+          <Link href={hindi ? '/hi/book/' : '/book/'} className={buttonStyles({ fullWidth: true })}>
+            {hindi ? 'ड्राइवर बुक करें' : 'Book a driver'}
           </Link>
           <a href={telHref} className={buttonStyles({ variant: 'outline', fullWidth: true })}>
             <PhoneIcon className="size-4" />

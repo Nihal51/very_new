@@ -10,7 +10,8 @@ import { Accordion } from '@/components/ui/Accordion';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { Section } from '@/components/ui/Section';
 import { CheckIcon, PhoneIcon, WhatsappIcon } from '@/components/icons';
-import { cities, faqs, services } from '@/lib/content';
+import { bookHref } from '@/lib/booking-text';
+import { cities, faqs, servicePackage, services } from '@/lib/content';
 import { cityServicePath } from '@/lib/local-seo';
 import { breadcrumbSchema, faqSchema, serviceSchema } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
@@ -89,7 +90,7 @@ export default async function ServicePage({ params }: Props) {
                 Compare plans
               </ButtonLink>
             ) : (
-              <ButtonLink href="/book/" variant="outline" size="lg">
+              <ButtonLink href={bookHref({ pkg: servicePackage[service.slug] })} variant="outline" size="lg">
                 {quote ? 'Ask for a quote' : 'Book this service'}
               </ButtonLink>
             )}

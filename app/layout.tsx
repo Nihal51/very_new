@@ -162,7 +162,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <MobileCTABar />
         {/* Reserves room so the sticky mobile bar never covers the footer's last row. */}
-        <div aria-hidden="true" className="h-[4.25rem] lg:hidden" />
+        <div aria-hidden="true" className="h-[4.625rem] lg:hidden" />
 
         {/* Site-wide business entity; page-level schema references it by @id. */}
         <JsonLd data={localBusinessSchema()} />
