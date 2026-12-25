@@ -194,11 +194,11 @@ for (const s of services) serviceHi(s.slug);
 /* ----------------------------------------------------------------- pricing */
 
 const planNamesHi: Record<string, { name: string; unit: string }> = {
-  '1-hour': { name: '1 घंटा', unit: 'प्रति बुकिंग' },
-  '3-hours': { name: '3 घंटे', unit: 'प्रति बुकिंग' },
-  '12-hours': { name: 'शहर में 12 घंटे', unit: 'प्रति बुकिंग' },
-  'full-day': { name: 'शहर में पूरा दिन (8 घंटे)', unit: 'प्रति दिन' },
-  outstation: { name: 'आउटस्टेशन ट्रिप (वन-वे ड्रॉप: दूरी के हिसाब से)', unit: 'प्रति दिन' },
+  '1-hour': { name: '1 घंटा', unit: '' },
+  '3-hours': { name: '3 घंटे', unit: '' },
+  '12-hours': { name: '12 घंटे', unit: '' },
+  'full-day': { name: '8 घंटे, शहर में पूरा दिन', unit: '' },
+  outstation: { name: 'शहर से बाहर', unit: 'रोज़, दूरी के हिसाब से' },
 };
 
 /** Price rows for the Hindi pages. Figures come from `plans`, so they cannot drift. */
@@ -208,7 +208,7 @@ export const pricesHi: { name: string; price: string; unit: string }[] = [
     if (!hi) throw new Error(`lib/content-hi.ts: no Hindi name for plan "${p.id}"`);
     return { name: hi.name, price: p.price, unit: hi.unit };
   }),
-  { name: 'रात का चार्ज (रात 8 – सुबह 6)', price: `+ ${priceText.nightExtra}`, unit: '1, 3, 8 या 12 घंटे की कीमत में एक बार' },
+  { name: 'रात का चार्ज', price: `+ ${priceText.nightExtra}`, unit: 'रात 8 से सुबह 6 के बीच, एक बार' },
   {
     name: 'मंथली ड्राइवर — बेसिक प्लान',
     price: priceText.basic,
@@ -220,9 +220,9 @@ export const pricesHi: { name: string; price: string; unit: string }[] = [
     unit: m.premiumJoiningFeePercent > 0 ? 'प्रति माह + एक बार जॉइनिंग फ़ीस' : 'प्रति माह, कोई जॉइनिंग फ़ीस नहीं',
   },
   {
-    name: 'वन-वे ड्रॉप — दूरी के हिसाब से, रास्ते की रातें और ट्रेन का इंतज़ार',
-    price: `पहले ${priceText.oneWayFirstKm} ${priceText.oneWayFirst}`,
-    unit: `${priceText.sameDayKm} तक (उसी दिन घर) पूरी ट्रिप की एक कीमत ${priceText.sameDayDrop}; उससे दूर: पहले ${priceText.oneWayFirstKm} ${priceText.oneWayFirst}, फिर ${priceText.oneWayPerKm}/किमी (${priceText.oneWayFartherKm} के बाद ${priceText.oneWayPerKmFarther}/किमी), रास्ते में हर रात ${priceText.oneWayNight}; ${priceText.oneWayWaitKm} से दूर ट्रेन का इंतज़ार — पहले ${priceText.oneWayWaitFree} मुफ़्त, फिर ${priceText.oneWayWaitHour}/घंटा, ज़्यादा से ज़्यादा ${priceText.oneWayWaitMax}; ट्रेन का सफ़र कभी नहीं जुड़ता; कम से कम ${priceText.oneWayMinimum}; टिकट आप बुक करें`,
+    name: 'वन-वे ड्रॉप',
+    price: `${priceText.sameDayDrop.split('–')[0]} से`,
+    unit: `${priceText.sameDayKm} तक एक कीमत, उससे दूर km के हिसाब से`,
   },
   { name: 'शादी / इवेंट', price: 'कॉल पर कोटेशन', unit: 'एक तय कीमत' },
 ];

@@ -84,6 +84,9 @@ const stepsOf = (v: Values): Step[] => [
 /** Night is a time, not a package: links to it (older ones) start at the hours. */
 const known = (pkg: string) => (pkg !== 'night-driver' && bookingPackages.some((p) => p.value === pkg) ? pkg : '');
 
+/** "16:30" → "4:30", next to the part of the day. */
+const clock = (time: string) => `${Number(time.slice(0, 2)) % 12 || 12}${time.slice(2).replace(':00', '')}`;
+
 /** Saving longer than this: say so, and offer WhatsApp and a call (the save goes on). */
 const SLOW_MS = 12_000;
 
@@ -279,8 +282,10 @@ export function BookingForm({
   const [at, setAt] = useState<Step | null>(null);
   /** 0 until the page runs in the browser: the built page must not show the day it was built. */
   const [now, setNow] = useState(0);
-  /** A date or a time that is not in the list is typed. */
+  /** "Another date" was tapped: its calendar shows. */
   const [typing, setTyping] = useState(false);
+  /** The part of the day whose times are open. */
+  const [part, setPart] = useState('');
   /** After "Next" with something missing; the number already when he leaves it half done. */
   const [tried, setTried] = useState(false);
   const [phoneLeft, setPhoneLeft] = useState(false);
@@ -385,6 +390,7 @@ export function BookingForm({
       moved.current = true;
       setTried(false);
       setTyping(false);
+      setPart('');
       setStatus((x) => (x === 'success' ? 'idle' : x));
       setAt(e.state.dbStep);
     };
@@ -455,6 +461,7 @@ export function BookingForm({
     moved.current = true;
     setTried(false);
     setTyping(false);
+    setPart('');
     setNow(Date.now());
     setAt(to);
   };
@@ -774,40 +781,36 @@ export function BookingForm({
 
     time: () => (
       <>
-        {!trip && est.amount > 0 && <p className="text-fg-muted mb-1">{t.nightNote}</p>}
-        {openTimes(dateOf(values, now), now).map((g) => (
-          <div key={g.id} role="group" aria-label={t.timeGroups[g.id]} className="grid grid-cols-[5.5rem_repeat(4,minmax(0,1fr))] items-center gap-2">
-            <p className="row-span-full leading-tight font-semibold">
-              {t.timeGroups[g.id]}
-              {g.id === 'midnight' && <span className="text-fg-muted block text-[0.9375rem] font-normal">{shortDay(g.day, lang)}</span>}
-            </p>
-            {g.times.map(({ time, open: free }, i) => (
-              <button
-                key={time}
-                type="button"
-                disabled={!free}
-                aria-label={timeWords(time, lang)}
-                aria-pressed={when === `${g.day}T${time}`}
-                className={cn(rowStyles(when === `${g.day}T${time}`), 'min-h-12! justify-center px-0! disabled:invisible', i === 4 && 'col-start-2')}
-                onClick={() => answer({ ...(g.day !== dateOf(values, now) && { day: 'date', date: g.day }), time })}
-              >
-                {Number(time.slice(0, 2)) % 12 || 12}
-              </button>
-            ))}
-          </div>
-        ))}
-        {typing || (values.time && !values.time.endsWith(':00')) ? (
-          <Field label={t.otherTime} name="time" error={errors.time} className="mt-2 gap-2 [&>label]:text-base">
-            {(p) => (
-              <>
-                <Input {...p} type="time" value={values.time} className="h-14! text-lg!" onChange={(e) => update({ time: e.target.value })} />
-                {nextButton}
-              </>
-            )}
-          </Field>
-        ) : (
-          <Row title={t.otherTime} onClick={() => setTyping(true)} />
+        {openTimes(dateOf(values, now), now).map((g, _, all) =>
+          part === g.id || all.length === 1 ? (
+            <div key={g.id} role="group" aria-label={t.timeGroups[g.id]} className="py-2">
+              <p className="mb-2 text-lg font-semibold">{t.timeGroups[g.id]}</p>
+              <div className="grid grid-cols-4 gap-2">
+                {g.times.map((time) => (
+                  <button
+                    key={time}
+                    type="button"
+                    aria-label={timeWords(time, lang)}
+                    aria-pressed={when === `${g.day}T${time}`}
+                    className={cn(rowStyles(when === `${g.day}T${time}`), 'min-h-12! justify-center px-0! text-base!')}
+                    onClick={() => answer({ ...(g.day !== dateOf(values, now) && { day: 'date', date: g.day }), time })}
+                  >
+                    {lang === 'en' ? timeWords(time, lang) : clock(time)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <Row
+              key={g.id}
+              title={t.timeGroups[g.id]}
+              sub={g.id === 'midnight' ? shortDay(g.day, lang) : undefined}
+              value={`${clock(g.times[0]!)} – ${clock(g.times.at(-1)!)}`}
+              onClick={() => setPart(g.id)}
+            />
+          ),
         )}
+        {!trip && est.amount > 0 && <p className="text-fg-muted mt-2">{t.nightNote}</p>}
       </>
     ),
 

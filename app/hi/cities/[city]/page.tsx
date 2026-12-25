@@ -141,7 +141,7 @@ export default async function HindiCityPage({ params }: Props) {
 
       <Section tone="subtle" id="faq" eyebrow="सवाल-जवाब" title={`${hi.name} में ड्राइवर बुक करना`}>
         <div className="max-w-3xl">
-          <Accordion items={cityFaqsHi} name="hi-city-faq" defaultOpenFirst />
+          <Accordion items={cityFaqsHi} name="hi-city-faq" />
         </div>
       </Section>
 

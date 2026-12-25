@@ -100,7 +100,7 @@ export default function PartnersPage() {
       </Section>
 
       <Section id="faq" eyebrow="Questions" title="Good to know">
-        <Accordion items={partnerFaqs} name="partner-faq" defaultOpenFirst />
+        <Accordion items={partnerFaqs} name="partner-faq" />
       </Section>
 
       <ClosingCTA

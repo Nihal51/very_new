@@ -31,7 +31,7 @@ export default function FaqPage() {
       <div className="py-14 sm:py-16 lg:py-20">
         <Container>
           <div className="max-w-3xl">
-            <Accordion items={faqs} name="faq-page" defaultOpenFirst />
+            <Accordion items={faqs} name="faq-page" />
           </div>
         </Container>
       </div>

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { BookingForm } from '@/components/BookingForm';
-import { ArrowRightIcon, Icon } from '@/components/icons';
+import { LinkList } from '@/components/ui/LinkList';
 import { Container } from '@/components/ui/Section';
 import { services, type City } from '@/lib/content';
 import { cityServicePath, placePath, type Place } from '@/lib/local-seo';
@@ -13,17 +13,16 @@ export function LocalBooking({ where, note, city, pkg }: { where: string; note?:
     <section
       id="book"
       aria-labelledby="local-book-heading"
-      className="border-border bg-bg-subtle scroll-mt-20 border-y py-16 sm:py-20"
+      className="border-border bg-bg-subtle scroll-mt-16 border-y py-8 sm:py-16"
     >
       <Container>
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-start lg:gap-14">
+        <div className="grid gap-5 lg:grid-cols-[1fr_1.15fr] lg:items-start lg:gap-14">
           <div className="reveal lg:sticky lg:top-24">
-            <p className="text-eyebrow text-accent-text uppercase">Book now</p>
-            <h2 id="local-book-heading" className="text-display-md mt-3">
+            <h2 id="local-book-heading" className="text-display-md">
               Get a driver in {where}
             </h2>
-            <p className="text-lede text-fg-muted mt-4">
-              {note ?? 'Choose the hours, the day and the place. We call you to confirm.'} For a hospital run,
+            <p className="text-fg-muted mt-2">
+              {note ?? 'No payment now. We call you to confirm.'} For a hospital run,
               call{' '}
               <a href={telHref} className="text-accent-text tabular font-semibold underline underline-offset-4">
                 {formatPhone(site.phone)}
@@ -47,31 +46,11 @@ export function LocalBooking({ where, note, city, pkg }: { where: string; note?:
 /** Every service, each linking to its page for this city. */
 export function ServiceLinks({ city, where, skip }: { city: City; where: string; skip?: string }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {services
+    <LinkList
+      items={services
         .filter((s) => s.slug !== skip)
-        .map((s) => (
-          <li key={s.slug}>
-            <Link
-              href={cityServicePath(city, s)}
-              className="border-border bg-bg hover:border-accent group flex h-full flex-col gap-2 rounded-2xl border p-5 transition-colors"
-            >
-              <span className="flex items-center gap-3">
-                <span className="bg-accent-subtle text-accent-text flex size-9 shrink-0 items-center justify-center rounded-xl">
-                  <Icon name={s.icon} className="size-5" />
-                </span>
-                <span className="font-display font-semibold">
-                  {s.title} in {where}
-                </span>
-              </span>
-              <span className="text-fg-muted text-[0.9375rem]">{s.short}</span>
-              <span className="text-accent-text mt-auto inline-flex items-center gap-1 text-sm font-semibold">
-                See details <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </Link>
-          </li>
-        ))}
-    </ul>
+        .map((s) => ({ icon: s.icon, title: `${s.title} in ${where}`, body: s.short, href: cityServicePath(city, s) }))}
+    />
   );
 }
 
@@ -83,9 +62,9 @@ export function PlaceLinks({ places, prefix = 'Driver in' }: { places: Place[]; 
         <li key={p.slug}>
           <Link
             href={placePath(p)}
-            className="border-border-strong text-fg-muted hover:border-accent hover:text-fg inline-flex rounded-full border px-3 py-1.5 text-sm font-medium transition-colors"
+            className="bg-surface-hover hover:bg-accent inline-flex min-h-10 items-center rounded-lg px-3 text-[0.9375rem] font-medium transition-colors"
           >
-            {prefix ? `${prefix} ${p.label}` : p.label}
+            {prefix ? `${prefix} ${p.label}` : p.name}
           </Link>
         </li>
       ))}

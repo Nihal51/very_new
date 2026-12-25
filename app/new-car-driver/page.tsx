@@ -197,7 +197,7 @@ export default function NewCarDriverPage() {
       </Section>
 
       <Section tone="subtle" id="faq" eyebrow="Questions" title="New car, no driving yet">
-        <Accordion items={faqs} name="new-car-faq" defaultOpenFirst />
+        <Accordion items={faqs} name="new-car-faq" />
       </Section>
 
       <ClosingCTA

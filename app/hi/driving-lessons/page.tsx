@@ -145,7 +145,7 @@ export default function HindiDrivingLessonsPage() {
 
       <Section id="faq" eyebrow="सवाल-जवाब" title="ड्राइविंग सीखने के सवाल">
         <div className="max-w-3xl">
-          <Accordion items={faqs} name="hi-lessons-faq" defaultOpenFirst />
+          <Accordion items={faqs} name="hi-lessons-faq" />
         </div>
       </Section>
 

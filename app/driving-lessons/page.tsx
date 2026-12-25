@@ -216,7 +216,7 @@ export default function DrivingLessonsPage() {
       </Section>
 
       <Section id="faq" eyebrow="Questions" title="Driving lessons, answered">
-        <Accordion items={faqs} name="lessons-faq" defaultOpenFirst />
+        <Accordion items={faqs} name="lessons-faq" />
       </Section>
 
       <ClosingCTA

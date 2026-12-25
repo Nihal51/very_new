@@ -60,7 +60,7 @@ export function Section({
       {eyebrow && (
         <p
           className={cn(
-            'text-eyebrow uppercase',
+            'text-eyebrow hidden uppercase sm:block',
             tone === 'ink' ? 'text-accent' : 'text-accent-text',
           )}
         >
@@ -70,7 +70,7 @@ export function Section({
       {title && (
         <Heading
           id={headingId}
-          className={cn('text-display-md', eyebrow && 'mt-3')}
+          className={cn('text-display-md', eyebrow && 'sm:mt-3')}
         >
           {title}
         </Heading>
@@ -78,7 +78,7 @@ export function Section({
       {lede && (
         <p
           className={cn(
-            'text-lede mt-4',
+            'text-lede mt-2 sm:mt-4',
             tone === 'ink' ? 'text-white/70' : 'text-fg-muted',
           )}
         >
@@ -91,7 +91,7 @@ export function Section({
   const inner = (
     <>
       {header}
-      {children && <div className={cn(hasHeader && 'mt-12 sm:mt-14')}>{children}</div>}
+      {children && <div className={cn(hasHeader && 'mt-5 sm:mt-10')}>{children}</div>}
     </>
   );
 
@@ -100,7 +100,7 @@ export function Section({
       id={id}
       aria-labelledby={headingId}
       className={cn(
-        'py-16 sm:py-20 lg:py-24',
+        'py-10 sm:py-16 lg:py-20',
         tone === 'subtle' && 'bg-bg-subtle border-border border-y',
         tone === 'ink' && 'bg-ink text-fg-inverse',
         className,

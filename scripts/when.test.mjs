@@ -5,7 +5,7 @@ import test from 'node:test';
 import { dayWords, istDay, istStamp, openTimes, shortDay, timeWords } from '../lib/when.ts';
 
 const at = (ist) => Date.parse(`${ist}:00+05:30`);
-const all = (day, now) => openTimes(day, now).flatMap((g) => g.times.filter((x) => x.open).map((x) => `${g.day}T${x.time}`));
+const all = (day, now) => openTimes(day, now).flatMap((g) => g.times.map((x) => `${g.day}T${x}`));
 
 test('today and tomorrow are India days, whatever the clock of the phone', () => {
   const late = at('2026-12-26T00:10'); // 25 December, 6:40 pm in London
@@ -15,14 +15,14 @@ test('today and tomorrow are India days, whatever the clock of the phone', () =>
   assert.equal(istDay(at('2026-12-31T23:59'), 1), '2027-01-01');
 });
 
-test('today offers only the hours still to come; after midnight is the next date', () => {
+test('today offers only the times still to come; after midnight is the next date', () => {
   const now = at('2026-12-26T16:00');
   const today = all('2026-12-26', now);
-  assert.equal(today[0], '2026-12-26T17:00');
-  assert.equal(today.at(-1), '2026-12-27T03:00');
-  assert.equal(all('2026-12-27', now).length, 24);
+  assert.equal(today[0], '2026-12-26T16:30');
+  assert.equal(today.at(-1), '2026-12-27T03:30');
+  assert.equal(all('2026-12-27', now).length, 48);
   assert.equal(all('2026-12-27', now)[0], '2026-12-27T04:00', 'early morning first');
-  assert.equal(all('2026-12-31', now).at(-4), '2027-01-01T00:00', 'New Year’s Eve, after midnight: 1 January');
+  assert.equal(all('2026-12-31', now).at(-8), '2027-01-01T00:00', 'New Year’s Eve, after midnight: 1 January');
   assert.deepEqual(all('2026-12-26', at('2026-12-26T23:40'))[0], '2026-12-27T00:00');
   assert.deepEqual(openTimes('2026-12-26', now).map((g) => g.id), ['evening', 'night', 'midnight']);
 });

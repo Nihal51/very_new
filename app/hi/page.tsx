@@ -6,13 +6,11 @@ import {
   HindiPillars,
   HindiPrices,
   HindiServices,
-  LanguageLink,
 } from '@/components/hi/HindiBlocks';
 import { JsonLd } from '@/components/JsonLd';
-import { BookTiles } from '@/components/sections/BookTiles';
+import { HomeHero } from '@/components/sections/HomeHero';
 import { Accordion } from '@/components/ui/Accordion';
-import { Container, Section } from '@/components/ui/Section';
-import { CertificateIcon, ClockIcon, NoAlcoholIcon, ShieldIcon } from '@/components/icons';
+import { Section } from '@/components/ui/Section';
 import { cityListHi, faqsHi } from '@/lib/content-hi';
 import { faqSchema, hindiPageSchema } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
@@ -34,47 +32,12 @@ export const metadata: Metadata = pageMeta({
   ogImageAlt: `${site.name} — छत्तीसगढ़ में वेरिफ़ाइड ड्राइवर`,
 });
 
-const chips = [
-  { icon: ShieldIcon, label: 'पुलिस वेरिफ़ाइड' },
-  { icon: NoAlcoholIcon, label: 'शराब पर पूरी रोक' },
-  { icon: CertificateIcon, label: 'प्रशिक्षित ड्राइवर' },
-  { icon: ClockIcon, label: 'लगभग 30 मिनट में' },
-];
-
 export default function HindiHomePage() {
   return (
     /* lang on the wrapper, not <html>: the header and footer stay English, and
        screen readers switch voice for exactly the part that is Hindi. */
     <div lang="hi">
-      <section aria-labelledby="hi-hero-heading" className="bg-ink text-fg-inverse">
-        <Container className="py-7 sm:py-16 lg:py-24">
-          <div className="max-w-3xl">
-            <h1 id="hi-hero-heading">
-              <span className="text-display-xl block">
-                आपकी कार। <span className="text-accent">हमारा ड्राइवर।</span>
-              </span>
-              <span className="mt-2.5 block font-semibold text-white/85 sm:text-lg">
-                छत्तीसगढ़ में ड्राइवर सेवा — {cityListHi}
-              </span>
-            </h1>
-
-            <div className="mt-6 max-w-xl sm:mt-8">
-              <BookTiles lang="hi" />
-            </div>
-
-            <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-              {chips.map((chip) => (
-                <li key={chip.label} className="flex items-center gap-2.5 text-sm text-white/80">
-                  <chip.icon className="text-accent size-5 shrink-0" />
-                  {chip.label}
-                </li>
-              ))}
-            </ul>
-
-            <LanguageLink href="/" lang="en" label="Read in English" className="mt-8 text-white/70" />
-          </div>
-        </Container>
-      </section>
+      <HomeHero lang="hi" />
 
       <Section
         id="services"
@@ -116,7 +79,7 @@ export default function HindiHomePage() {
 
       <Section id="faq" eyebrow="सवाल-जवाब" title="अक्सर पूछे जाने वाले सवाल">
         <div className="max-w-3xl">
-          <Accordion items={faqsHi} name="hi-faq" defaultOpenFirst />
+          <Accordion items={faqsHi} name="hi-faq" />
         </div>
       </Section>
 

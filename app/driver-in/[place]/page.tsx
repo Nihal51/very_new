@@ -155,6 +155,12 @@ export default async function PlacePage({ params }: Props) {
         }
       />
 
+      <LocalBooking
+        where={p.name}
+        city={far ? p.name : p.city.name}
+        note={far ? 'Please book ahead. We call you to confirm the time and price.' : undefined}
+      />
+
       <Section
         id="services"
         eyebrow="What you can book"
@@ -213,23 +219,17 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </Section>
 
-      <LocalBooking
-        where={p.name}
-        city={far ? p.name : p.city.name}
-        note={far ? 'Please book ahead. We call you to confirm the time and price.' : undefined}
-      />
-
       <Section
         id="pricing"
         eyebrow="Pricing"
         title={`Driver charges in ${p.name}`}
         lede={far ? `Our usual prices. For ${p.name} we tell you any travel charge and the arrival time on the call.` : undefined}
       >
-        <PricingCards compact noArrivalPromise={far} city={far ? p.name : p.city.name} />
+        <PricingCards compact city={far ? p.name : p.city.name} />
       </Section>
 
       <Section tone="subtle" id="faq" eyebrow="Questions" title={`Hiring a driver in ${p.name}`}>
-        <Accordion items={localFaqs} name="place-faq" defaultOpenFirst />
+        <Accordion items={localFaqs} name="place-faq" />
       </Section>
 
       <ClosingCTA

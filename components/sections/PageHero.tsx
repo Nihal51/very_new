@@ -70,12 +70,12 @@ export function PageHero({
 }) {
   return (
     <div className={cn('border-border bg-bg-subtle border-b', className)}>
-      <Container className="py-10 sm:py-14 lg:py-16">
-        {trail && <Breadcrumbs trail={trail} home={home} className="mb-6" />}
-        {eyebrow && <p className="text-eyebrow text-accent-text uppercase">{eyebrow}</p>}
-        <h1 className={cn('text-display-lg max-w-4xl', eyebrow && 'mt-3')}>{title}</h1>
-        {lede && <p className="text-lede text-fg-muted measure mt-4">{lede}</p>}
-        {actions && <div className="mt-7 flex flex-wrap gap-3">{actions}</div>}
+      <Container className="py-6 sm:py-14 lg:py-16">
+        {trail && <Breadcrumbs trail={trail} home={home} className="mb-4 sm:mb-6" />}
+        {eyebrow && <p className="text-eyebrow text-accent-text hidden uppercase sm:block">{eyebrow}</p>}
+        <h1 className={cn('text-display-lg max-w-4xl', eyebrow && 'sm:mt-3')}>{title}</h1>
+        {lede && <p className="text-lede text-fg-muted measure mt-2 sm:mt-4">{lede}</p>}
+        {actions && <div className="mt-5 flex flex-wrap gap-3 sm:mt-7">{actions}</div>}
         {children}
       </Container>
     </div>

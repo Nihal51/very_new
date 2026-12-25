@@ -295,7 +295,7 @@ export default function OneWayDropPage() {
       </Section>
 
       <Section tone="subtle" id="faq" eyebrow="Questions" title="Before you book a one-way drop">
-        <Accordion items={faqs} name="one-way-faq" defaultOpenFirst />
+        <Accordion items={faqs} name="one-way-faq" />
       </Section>
 
       <ClosingCTA

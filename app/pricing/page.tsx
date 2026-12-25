@@ -91,22 +91,24 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <p className="text-fg-subtle mt-6 text-sm">
-              Outstation round trips, by how far the place is from your city: {priceText.outstationByDistance}.
-              One-way drops: {priceText.oneWayRule} Round trips are charged by the days of the
-              trip, at the day price for the distance.
-              Pick your destination on the booking form for an estimate — or see{' '}
+            <details className="mt-5">
+              <summary className="min-h-11 cursor-pointer font-semibold">How trips outside the city are priced</summary>
+              <p className="text-fg-muted text-[0.9375rem]">
+                Outstation round trips, by how far the place is from your city: {priceText.outstationByDistance}, for each day of
+                the trip. One-way drops: {priceText.oneWayRule} We confirm the total on the call, before the driver leaves.
+              </p>
+            </details>
+            <p className="mt-2 text-[0.9375rem]">
               <Link href="/one-way-drop/" className="text-accent-text font-semibold underline underline-offset-4">
-                one-way drop prices by route
+                One-way drop prices by route
               </Link>
-              . We confirm the total on the call, before the driver leaves.
             </p>
           </Card>
         </div>
       </Section>
 
       <Section id="pricing-faq" eyebrow="Pricing questions" title="Before you book">
-        <Accordion items={pricingFaqs} name="pricing-faq" defaultOpenFirst />
+        <Accordion items={pricingFaqs} name="pricing-faq" />
         <div className="mt-8">
           <ButtonLink href="/faq/" variant="outline">
             All frequently asked questions
