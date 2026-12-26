@@ -13,7 +13,7 @@ const words = {
     steps: [
       ['You send the request', 'The hours, the day, the place and your number. It is saved with us at once; no account and no payment.'],
       ['We call you back', 'Usually within a few minutes, to confirm the driver, the arrival time and the rate.'],
-      ['Your driver arrives', 'In the city, within about 30 minutes of confirmation. We tell you his name before he sets off.'],
+      ['Your driver arrives', 'In the city, within about 30 minutes of confirmation. We send you his details on WhatsApp before he sets off.'],
       ['You pay after the trip', 'Cash, UPI or bank transfer at the agreed rate. Nothing up front, ever.'],
     ],
     trust: ['Police-verified drivers only', 'Breathalyser before every shift', 'No payment before the trip', '30-minute arrival, 24 hours a day'],
@@ -23,7 +23,7 @@ const words = {
     title: 'आगे क्या होगा',
     steps: [
       ['आप रिक्वेस्ट भेजते हैं', 'वह उसी समय हमारे पास सेव हो जाती है। न अकाउंट, न पेमेंट।'],
-      ['हम आपको कॉल करते हैं', 'समय और कीमत पक्की करते हैं, और ड्राइवर का नाम बताते हैं।'],
+      ['हम आपको कॉल करते हैं', 'समय और कीमत पक्की करते हैं, और ड्राइवर की जानकारी WhatsApp पर भेजते हैं।'],
       ['ड्राइवर आता है', 'वह आपकी कार चलाता है। पेमेंट ट्रिप के बाद: कैश, UPI या बैंक ट्रांसफ़र।'],
     ],
     trust: ['सिर्फ़ पुलिस वेरिफ़ाइड ड्राइवर', 'हर शिफ़्ट से पहले ब्रेथ टेस्ट', 'ट्रिप से पहले कोई पेमेंट नहीं', 'शहर में लगभग 30 मिनट में, 24 घंटे'],

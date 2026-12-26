@@ -244,7 +244,7 @@ export const services: Service[] = [
     includes: [
       `Normal price until midnight; ${priceText.nightExtra} extra only from 12 AM to 5 AM`,
       'Breathalyser check before every shift',
-      'Driver details shared before arrival',
+      'Driver details on WhatsApp before arrival',
       'Preferred by women travelling alone',
     ],
   },

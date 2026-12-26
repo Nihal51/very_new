@@ -879,7 +879,9 @@ export function BookingForm({
         <Button type="submit" size="lg" fullWidth loading={submitting} loadingText={t.sending} className="tabular mt-3 h-14! text-lg!">
           {[t.request, price].filter(Boolean).join(' · ')}
         </Button>
-        <p className="text-fg-muted">{t.noPayment}</p>
+        <p className="text-fg-muted">
+          {t.noPayment} {t.driverDetails}
+        </p>
         {isMonthly(values.pkg) && <p className="text-fg-muted">{t.joining}</p>}
         {trip && (
           <>
