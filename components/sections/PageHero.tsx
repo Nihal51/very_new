@@ -66,19 +66,37 @@ export function PageHero({
   trail?: Crumb[];
   home?: Crumb;
   actions?: React.ReactNode;
-  /** The booking card: right after the title on a phone, beside the text on a computer. */
+  /** The way to book (HeroBook): right after the title on a phone, beside the text on a computer. */
   book?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
 }) {
+  // On a phone the place gets its own line and colour: "Hire a driver / in Raipur, 24/7".
+  const [, start = title, place = ''] = (book && (/^(.+?)( in .+)$/.exec(title) ?? /^(.+? में)( .+)$/.exec(title))) || [];
+  const short = Math.max(start.length, place.length) <= 18;
   return (
-    <div className={cn('border-border bg-bg-subtle border-b', className)}>
+    <div
+      className={cn(
+        'border-border bg-bg-subtle border-b',
+        !!book && 'max-lg:border-0 max-lg:bg-linear-to-b max-lg:from-[#fff3d9] max-lg:to-[#fffdf9]',
+        className,
+      )}
+    >
       <Container className={cn('sm:py-14 lg:py-16', book ? 'py-6' : 'py-10')}>
         {trail && <Breadcrumbs trail={trail} home={home} className={book ? 'mb-4 sm:mb-6' : 'mb-6'} />}
-        <div className={cn(!!book && 'grid gap-x-16 gap-y-5 lg:grid-cols-[1.05fr_0.95fr] lg:grid-rows-[auto_1fr] lg:gap-y-0')}>
+        <div className={cn(!!book && 'grid gap-x-16 gap-y-3 lg:grid-cols-[1.05fr_0.95fr] lg:grid-rows-[auto_1fr] lg:gap-y-0')}>
           <div>
             {eyebrow && <p className="text-eyebrow text-accent-text uppercase">{eyebrow}</p>}
-            <h1 className={cn('text-display-lg max-w-4xl', eyebrow && 'mt-3')}>{title}</h1>
+            <h1
+              className={cn(
+                'text-display-lg max-w-4xl',
+                eyebrow && 'mt-3',
+                !!book && short && 'max-lg:text-[clamp(2.1rem,10.2vw,2.75rem)]!',
+              )}
+            >
+              {start}
+              {place && <span className="max-lg:text-accent-text max-lg:block">{place}</span>}
+            </h1>
           </div>
           {book && <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">{book}</div>}
           <div>

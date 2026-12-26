@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { BookingForm } from '@/components/BookingForm';
 import { JsonLd } from '@/components/JsonLd';
-import { BookCard } from '@/components/sections/BookCard';
+import { HeroBook } from '@/components/sections/HeroBook';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { PageHero } from '@/components/sections/PageHero';
 import { PricingCards } from '@/components/sections/PricingCards';
@@ -90,14 +90,14 @@ export default async function CityPage({ params }: Props) {
         title={`Hire a driver in ${city.name}, 24/7`}
         lede={city.intro}
         trail={trail}
-        book={<BookCard city={city.name} className="bg-ink" />}
+        book={<HeroBook city={city.name} />}
         actions={
           <>
             <ButtonAnchor href={telHref} size="lg">
               <PhoneIcon className="size-5" />
               <span className="tabular">{formatPhone(site.phone)}</span>
             </ButtonAnchor>
-            <ButtonLink href="#book" variant="outline" size="lg">
+            <ButtonLink href="#book" variant="outline" size="lg" className="max-lg:hidden!">
               Book a driver in {city.name}
             </ButtonLink>
           </>

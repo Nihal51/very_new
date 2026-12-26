@@ -10,7 +10,7 @@ import {
   LanguageLink,
 } from '@/components/hi/HindiBlocks';
 import { JsonLd } from '@/components/JsonLd';
-import { BookCard } from '@/components/sections/BookCard';
+import { HeroBook } from '@/components/sections/HeroBook';
 import { PageHero } from '@/components/sections/PageHero';
 import { Accordion } from '@/components/ui/Accordion';
 import { Badge } from '@/components/ui/Badge';
@@ -72,7 +72,7 @@ export default async function HindiCityPage({ params }: Props) {
         lede={hi.intro}
         trail={trail}
         home={HOME}
-        book={<BookCard lang="hi" city={city.name} className="bg-ink" />}
+        book={<HeroBook lang="hi" city={city.name} />}
         actions={<HindiActions cityName={hi.name} />}
       >
         <LanguageLink

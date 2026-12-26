@@ -8,13 +8,13 @@ import type { Lang } from '@/lib/when';
 /** The booking's first question; each answer opens the form at its next one. */
 const HOURS = ['1-hour-300', '3-hours-600', 'local-full-day', 'local-12-hours'];
 /** The other choices: their words in bookingText.tiles, by package. */
-const OTHER: Record<string, string> = { outstation: 'outside', 'one-way-drop': 'oneway', 'monthly-basic': 'monthly' };
+export const OTHER: Record<string, string> = { outstation: 'outside', 'one-way-drop': 'oneway', 'monthly-basic': 'monthly' };
 const tile =
   'flex h-full rounded-xl border border-white/10 bg-white/[0.06] px-3 transition-colors duration-150 hover:border-accent hover:bg-accent/15 active:bg-accent/25 sm:px-4';
 
 /**
- * The booking itself, with every price: on the first screen of the home page
- * and of every city, town and service page.
+ * The booking itself, with every price: beside the text on a computer (HeroBook
+ * has the phone's one button).
  */
 export function BookCard({
   lang = 'en',

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { JsonLd } from '@/components/JsonLd';
-import { BookCard } from '@/components/sections/BookCard';
+import { HeroBook } from '@/components/sections/HeroBook';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { PageHero } from '@/components/sections/PageHero';
 import { MonthlyPlans } from '@/components/sections/MonthlyPlans';
@@ -80,7 +80,7 @@ export default async function ServicePage({ params }: Props) {
         title={service.heading}
         lede={service.body}
         trail={trail}
-        book={<BookCard first={servicePackage[service.slug]} className="bg-ink" />}
+        book={<HeroBook first={servicePackage[service.slug]} line={service.short} />}
         actions={
           <>
             <ButtonAnchor href={telHref} size="lg">
@@ -92,7 +92,7 @@ export default async function ServicePage({ params }: Props) {
                 Compare plans
               </ButtonLink>
             ) : (
-              <ButtonLink href={bookHref({ pkg: servicePackage[service.slug] })} variant="outline" size="lg">
+              <ButtonLink href={bookHref({ pkg: servicePackage[service.slug] })} variant="outline" size="lg" className="max-lg:hidden!">
                 {quote ? 'Ask for a quote' : 'Book this service'}
               </ButtonLink>
             )}

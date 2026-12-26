@@ -1,5 +1,5 @@
 import { CertificateIcon, ClockIcon, NoAlcoholIcon, PhoneIcon, ShieldIcon, WhatsappIcon } from '@/components/icons';
-import { BookCard } from '@/components/sections/BookCard';
+import { HeroBook } from '@/components/sections/HeroBook';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonAnchor } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Section';
@@ -35,30 +35,30 @@ const chipIcons = [ShieldIcon, NoAlcoholIcon, CertificateIcon, ClockIcon];
 export function HomeHero({ lang = 'en' }: { lang?: Lang }) {
   const w = words[lang];
   return (
-    <section aria-labelledby="hero-heading" className="bg-ink text-fg-inverse relative overflow-hidden">
-      <div aria-hidden="true" className="from-accent/20 pointer-events-none absolute -top-48 -right-24 size-[46rem] bg-radial-[closest-side] to-transparent" />
-      <Container className="relative py-8 sm:py-16 lg:py-24">
-        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1.05fr_0.95fr] lg:grid-rows-[1fr_auto_1fr] lg:gap-y-0">
+    <section aria-labelledby="hero-heading" className="lg:bg-ink lg:text-fg-inverse relative overflow-hidden max-lg:bg-linear-to-b max-lg:from-[#fff3d9] max-lg:to-[#fffdf9]">
+      <div aria-hidden="true" className="from-accent/20 max-lg:hidden pointer-events-none absolute -top-48 -right-24 size-[46rem] bg-radial-[closest-side] to-transparent" />
+      <Container className="relative py-6 sm:py-14 lg:py-24">
+        <div className="grid gap-x-16 gap-y-3 lg:grid-cols-[1.05fr_0.95fr] lg:grid-rows-[1fr_auto_1fr] lg:gap-y-0">
           <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
-            <Badge tone="onDark">
+            <Badge tone="onDark" className="max-lg:border-[#f1e2c0]! max-lg:bg-white! max-lg:text-fg!">
               <span className="bg-success size-1.5 rounded-full" aria-hidden="true" />
               {w.open}
             </Badge>
             {/* The slogan carries the brand; the second line says what we sell and where, as people search for it. */}
-            <h1 id="hero-heading" className="mt-5 lg:mt-6">
-              <span className="text-display-xl block">
-                {w.slogan[0]} <span className="text-accent">{w.slogan[1]}</span>
+            <h1 id="hero-heading" className="mt-4 lg:mt-6">
+              <span className="text-display-xl block max-lg:text-[clamp(2.1rem,10.2vw,2.75rem)]!">
+                {w.slogan[0]} <span className="max-lg:text-accent-text lg:text-accent max-lg:block">{w.slogan[1]}</span>
               </span>
-              <span className="text-lede mt-3 block font-semibold text-white/85 lg:mt-4">{w.where}</span>
+              <span className="text-lede max-lg:text-fg-muted mt-3 block font-semibold lg:mt-4 lg:text-white/85">{w.where}</span>
             </h1>
           </div>
 
           <div id="book" className="scroll-mt-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-center">
-            <BookCard lang={lang} className="bg-ink-soft/90" />
+            <HeroBook lang={lang} line="" cardClass="bg-ink-soft/90" />
           </div>
 
           <div className="lg:col-start-1 lg:row-start-2">
-            <p className="text-lede max-w-xl text-white/70 lg:mt-5">{w.lede}</p>
+            <p className="text-lede max-lg:text-fg-muted mt-4 max-w-xl lg:mt-5 lg:text-white/70">{w.lede}</p>
             {/* On phones Call and WhatsApp are in the bar at the bottom. */}
             <div className="mt-9 hidden flex-wrap gap-3 lg:flex">
               <ButtonAnchor href={telHref} size="lg">
@@ -71,7 +71,7 @@ export function HomeHero({ lang = 'en' }: { lang?: Lang }) {
               </ButtonAnchor>
             </div>
           </div>
-          <ul className="grid gap-x-8 gap-y-4 self-start sm:grid-cols-2 lg:col-start-1 lg:row-start-3 lg:mt-10">
+          <ul className="grid gap-x-8 gap-y-4 self-start max-lg:hidden sm:grid-cols-2 lg:col-start-1 lg:row-start-3 lg:mt-10">
             {w.chips.map((label, i) => {
               const ChipIcon = chipIcons[i]!;
               return (

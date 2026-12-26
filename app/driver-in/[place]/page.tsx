@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { JsonLd } from '@/components/JsonLd';
-import { BookCard } from '@/components/sections/BookCard';
+import { HeroBook } from '@/components/sections/HeroBook';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { LocalBooking, PlaceLinks, ServiceLinks } from '@/components/sections/LocalBlocks';
 import { PageHero } from '@/components/sections/PageHero';
@@ -144,10 +144,9 @@ export default async function PlacePage({ params }: Props) {
         lede={t.lede}
         trail={trail}
         book={
-          <BookCard
+          <HeroBook
             city={far ? p.name : c.name}
             note={far ? 'We tell you the time and any travel charge on the call' : undefined}
-            className="bg-ink"
           />
         }
         actions={
@@ -156,7 +155,7 @@ export default async function PlacePage({ params }: Props) {
               <PhoneIcon className="size-5" />
               <span className="tabular">{formatPhone(site.phone)}</span>
             </ButtonAnchor>
-            <ButtonLink href="#book" variant="outline" size="lg">
+            <ButtonLink href="#book" variant="outline" size="lg" className="max-lg:hidden!">
               Book a driver in {p.name}
             </ButtonLink>
           </>
