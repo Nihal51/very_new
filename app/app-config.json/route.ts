@@ -35,7 +35,7 @@ export function GET() {
       /* Cheaper days for places closer by (one-way road km from the pickup city), nearest first. */
       outstationNear: prices.outstationNear.map((t) => ({ upToKm: t.upToKm, from: t.from, to: t.to })),
       nightFrom: prices.nightFrom,
-      /* Added once to a local package when any of its time is between 8 PM and 6 AM (the robot's estimateOf). */
+      /* Added once to a local package when any of its time is between 12 AM and 5 AM (the robot's estimateOf). */
       nightExtra: prices.nightExtra,
       /* Each hour a local job runs over its package: the alerts robot bills it from the driver's taps. */
       localExtraHour: prices.localExtraHour,

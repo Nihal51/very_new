@@ -205,11 +205,17 @@ export const services: Service[] = [
       'Comfortable with manual and automatic',
       'Knows local routes and shortcuts',
     ],
+    faqs: [
+      {
+        q: 'Can I hire a car driver for one day?',
+        a: `Yes. A driver for a day costs ${priceText.fullDay} for 8 hours in the city, or ${priceText.twelveHours} for 12 hours. You provide the car and fuel.`,
+      },
+    ],
   },
   {
     slug: 'medical-transport',
     icon: 'heart',
-    title: 'Medical Transport',
+    title: 'Medical Transport Driver',
     short: 'Hospital visits, clinic appointments and emergency transfers.',
     body: 'Calm, patient drivers for hospital and clinic journeys. They wait through the appointment, help with boarding, and drive gently — which matters a great deal when you have elderly parents or a patient in the car.',
     heading: 'Medical and hospital transport driver',
@@ -229,14 +235,14 @@ export const services: Service[] = [
     icon: 'moon',
     title: 'Night Safety Driver',
     short: 'Verified late-night travel for women, families and office returns.',
-    body: `A driver at any hour of the night. When any part of your booking is between 8 PM and 6 AM, ${priceText.nightExtra} is added once to the normal price. Every night driver is police-verified and breath-tested before the shift starts, so a late finish at the office never has to mean an unsafe ride home.`,
+    body: `A driver at any hour of the night. Until midnight you pay the normal price; ${priceText.nightExtra} is added once only if any part of your booking is between 12 AM and 5 AM. Every night driver is police-verified and breath-tested before the shift starts, so a late finish at the office never has to mean an unsafe ride home.`,
     heading: 'Night driver service, 8 PM to 6 AM',
     metaTitle: 'Night Driver Service, 8 PM to 6 AM',
     metaDescription:
-      `Book a verified night driver from 8 PM to 6 AM in Raipur, Bhilai, Durg and Bilaspur — a safe ride home for women, families and late shifts. ${priceText.nightExtra} extra at night.`,
+      `Book a verified night driver from 8 PM to 6 AM in Raipur, Bhilai, Durg and Bilaspur — a safe ride home for women, families and late shifts. ${priceText.nightExtra} extra 12–5 AM.`,
     badge: 'Popular choice',
     includes: [
-      `Normal price + ${priceText.nightExtra} between 8 PM and 6 AM`,
+      `Normal price until midnight; ${priceText.nightExtra} extra only from 12 AM to 5 AM`,
       'Breathalyser check before every shift',
       'Driver details shared before arrival',
       'Preferred by women travelling alone',
@@ -245,7 +251,7 @@ export const services: Service[] = [
   {
     slug: 'airport-outstation',
     icon: 'plane',
-    title: 'Airport & Outstation',
+    title: 'Airport & Outstation Driver',
     short: 'Flight-tracked pickups, drops and long-distance highway trips.',
     body: 'Airport transfers with your flight tracked, so the driver is waiting whether you land early or three hours late. For journeys beyond the city, highway-experienced drivers handle long stretches and overnight halts.',
     heading: 'Airport pickups and outstation drivers',
@@ -501,7 +507,7 @@ export const plans: Plan[] = [
 export const extraRates = [
   {
     label: 'Night charge',
-    detail: 'Added once to 1, 3, 8 or 12 hours when any part of the booking is between 8 PM and 6 AM',
+    detail: 'Added once to 1, 3, 8 or 12 hours when any part of the booking is between 12 AM and 5 AM',
     price: `+ ${priceText.nightExtra}`,
   },
   {
@@ -552,7 +558,7 @@ export const bookingPackages = [
   { value: 'local-full-day', label: `Local Full Day, 8 hrs — ${priceText.fullDay}` },
   { value: 'local-12-hours', label: `12 Hours in the City — ${priceText.twelveHours}` },
   { value: 'outstation', label: `Outstation Trip — ${priceText.outstationSpan} a day, by distance` },
-  { value: 'night-driver', label: `Night Driver, 8 PM – 6 AM — normal price + ${priceText.nightExtra}` },
+  { value: 'night-driver', label: `Night Driver — normal price, + ${priceText.nightExtra} from 12 AM to 5 AM` },
   { value: 'medical-emergency', label: 'Hospital / Emergency — priority' },
   { value: 'monthly-basic', label: `Monthly Driver, Basic plan — ${priceText.basic} a month` },
   { value: 'monthly-premium', label: `Monthly Driver, Premium plan — ${priceText.premium} a month` },
@@ -819,7 +825,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'How much does it cost to hire a driver?',
-    a: `DriveBuddy charges ${priceText.oneHour} for one hour, ${priceText.threeHours} for three hours, ${priceText.fullDay} for a local full day of eight hours, ${priceText.twelveHours} for twelve hours in the city and ${priceText.outstationSpan} a day for outstation trips, by distance (${priceText.outstationByDistance}), with one-way car drops priced by the distance, the nights on the road and his wait for the train (${priceText.sameDayDrop} for a same-day drop up to ${priceText.sameDayKm}; farther, ${priceText.timeRule}); between 8 PM and 6 AM, ${priceText.nightExtra} is added once to the price for the hours. A monthly driver is ${priceText.basic} a month on the Basic plan or ${priceText.premium} on Premium; wedding drivers are quoted on the call. These are the driver’s charges only — you provide the car and fuel. For weddings and events we can also bring the car, with our driver, quoted together.`,
+    a: `DriveBuddy charges ${priceText.oneHour} for one hour, ${priceText.threeHours} for three hours, ${priceText.fullDay} for a local full day of eight hours, ${priceText.twelveHours} for twelve hours in the city and ${priceText.outstationSpan} a day for outstation trips, by distance (${priceText.outstationByDistance}), with one-way car drops priced by the distance, the nights on the road and his wait for the train (${priceText.sameDayDrop} for a same-day drop up to ${priceText.sameDayKm}; farther, ${priceText.timeRule}); if any part of the booking is between 12 AM and 5 AM, ${priceText.nightExtra} is added once to the price for the hours. A monthly driver is ${priceText.basic} a month on the Basic plan or ${priceText.premium} on Premium; wedding drivers are quoted on the call. These are the driver’s charges only — you provide the car and fuel. For weddings and events we can also bring the car, with our driver, quoted together.`,
   },
   {
     q: 'How quickly will a driver arrive?',
@@ -827,7 +833,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Is the service available at night?',
-    a: `Yes. DriveBuddy operates 24 hours a day, 7 days a week. Our dedicated night safety driver service runs from 8 PM to 6 AM, at the normal price plus ${priceText.nightExtra}, and is widely used by women travelling alone, families and late-finishing office staff.`,
+    a: `Yes. DriveBuddy operates 24 hours a day, 7 days a week. Our dedicated night safety driver service runs from 8 PM to 6 AM at the normal price — ${priceText.nightExtra} is added once only if part of your booking is between 12 AM and 5 AM — and is widely used by women travelling alone, families and late-finishing office staff.`,
   },
   {
     q: 'What is the difference between Local and Outstation?',

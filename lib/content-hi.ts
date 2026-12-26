@@ -162,7 +162,7 @@ export const servicesHi: Record<string, { title: string; short: string }> = {
   },
   'night-safety-driver': {
     title: 'रात का सुरक्षित ड्राइवर',
-    short: `रात 8 से सुबह 6 बजे तक, सामान्य कीमत + ${priceText.nightExtra} — महिलाओं, परिवारों और देर से लौटने वालों के लिए।`,
+    short: `रात 8 से सुबह 6 बजे तक, सामान्य कीमत पर; सिर्फ़ रात 12 से सुबह 5 के बीच ${priceText.nightExtra} अलग — महिलाओं, परिवारों और देर से लौटने वालों के लिए।`,
   },
   'airport-outstation': {
     title: 'एयरपोर्ट और आउटस्टेशन',
@@ -208,7 +208,7 @@ export const pricesHi: { name: string; price: string; unit: string }[] = [
     if (!hi) throw new Error(`lib/content-hi.ts: no Hindi name for plan "${p.id}"`);
     return { name: hi.name, price: p.price, unit: hi.unit };
   }),
-  { name: 'रात का चार्ज (रात 8 – सुबह 6)', price: `+ ${priceText.nightExtra}`, unit: '1, 3, 8 या 12 घंटे की कीमत में एक बार' },
+  { name: 'रात का चार्ज (रात 12 – सुबह 5)', price: `+ ${priceText.nightExtra}`, unit: '1, 3, 8 या 12 घंटे की कीमत में एक बार' },
   {
     name: 'मंथली ड्राइवर — बेसिक प्लान',
     price: priceText.basic,
@@ -252,17 +252,17 @@ export const pillarsHi = [
 
 const arrival: Faq = {
   q: 'ड्राइवर कितनी देर में पहुँचता है?',
-  a: 'रायपुर, भिलाई, दुर्ग और बिलासपुर में कहीं भी 30 मिनट के अंदर ड्राइवर पहुँचाने की गारंटी है। आमतौर पर ट्रैफ़िक और समय के हिसाब से 15 से 20 मिनट लगते हैं।',
+  a: 'रायपुर, भिलाई, दुर्ग और बिलासपुर में कहीं भी, बुकिंग पक्की होने के करीब 30 मिनट में ड्राइवर पहुँचाने की हमारी कोशिश रहती है। आमतौर पर ट्रैफ़िक और समय के हिसाब से 15 से 20 मिनट लगते हैं।',
 };
 
 const night: Faq = {
   q: 'क्या रात में भी ड्राइवर मिलता है?',
-  a: `हाँ। DriveBuddy 24 घंटे, सातों दिन चलता है। रात 8 बजे से सुबह 6 बजे के बीच सामान्य कीमत में एक बार ${priceText.nightExtra} जुड़ते हैं। अकेले सफ़र करने वाली महिलाएँ, परिवार और देर तक ऑफ़िस में रुकने वाले रात का ड्राइवर सबसे ज़्यादा बुक करते हैं।`,
+  a: `हाँ। DriveBuddy 24 घंटे, सातों दिन चलता है। रात 12 बजे तक सामान्य कीमत है। बुकिंग का कोई भी हिस्सा रात 12 से सुबह 5 बजे के बीच हो, तो एक बार ${priceText.nightExtra} जुड़ते हैं। अकेले सफ़र करने वाली महिलाएँ, परिवार और देर तक ऑफ़िस में रुकने वाले रात का ड्राइवर सबसे ज़्यादा बुक करते हैं।`,
 };
 
 const price: Faq = {
-  q: 'ड्राइवर का चार्ज कितना है?',
-  a: `1 घंटे के ${priceText.oneHour}, 3 घंटे के ${priceText.threeHours}, शहर में पूरे दिन (8 घंटे) के ${priceText.fullDay}, शहर में 12 घंटे के ${priceText.twelveHours} और आउटस्टेशन ट्रिप के ${priceText.outstationSpan} प्रति दिन (दूरी के हिसाब से — पास की जगह सस्ती)। मंथली ड्राइवर बेसिक प्लान में ${priceText.basic} और प्रीमियम में ${priceText.premium} प्रति माह। यह सिर्फ़ ड्राइवर का चार्ज है — गाड़ी और ईंधन आपका। कोई सर्ज प्राइसिंग या छुपा चार्ज नहीं।`,
+  q: 'ड्राइवर का चार्ज या खर्चा कितना है?',
+  a: `1 घंटे के ${priceText.oneHour}, 3 घंटे के ${priceText.threeHours}, शहर में पूरे दिन (8 घंटे) के ${priceText.fullDay}, शहर में 12 घंटे के ${priceText.twelveHours} और आउटस्टेशन ट्रिप के ${priceText.outstationSpan} प्रति दिन (दूरी के हिसाब से — पास की जगह सस्ती)। मंथली ड्राइवर बेसिक प्लान में ${priceText.basic} और प्रीमियम में ${priceText.premium} प्रति माह। रात 12 से सुबह 5 बजे के बीच ${priceText.nightExtra} अलग। यह सिर्फ़ ड्राइवर का चार्ज है — गाड़ी और ईंधन आपका। कोई सर्ज प्राइसिंग या छुपा चार्ज नहीं।`,
 };
 
 const car: Faq = {
@@ -290,10 +290,20 @@ const howToBook: Faq = {
   a: `वेबसाइट पर “बुक करें” दबाएँ, घंटे, दिन और जगह चुनें और मोबाइल नंबर डालें — पक्का करने के लिए हम कॉल करते हैं। चाहें तो ${phone} पर कॉल करें या WhatsApp पर पिकअप की जगह और समय भेज दें।`,
 };
 
-export const faqsHi: Faq[] = [arrival, night, price, car, verified, monthly, payment, howToBook];
+const number: Faq = {
+  q: 'ड्राइवर का नंबर क्या है?',
+  a: `ड्राइवर बुक करने के लिए ${phone} पर कॉल या WhatsApp करें, 24 घंटे।`,
+};
 
-/** The four questions shown on each Hindi city page. */
-export const cityFaqsHi: Faq[] = [arrival, night, verified, car];
+const oneDay: Faq = {
+  q: 'एक दिन के लिए ड्राइवर चाहिए, मिलेगा?',
+  a: `हाँ। शहर में पूरे दिन (8 घंटे) के ${priceText.fullDay}, 12 घंटे के ${priceText.twelveHours}। शहर से बाहर ${priceText.outstationSpan} प्रति दिन, दूरी के हिसाब से। गाड़ी और ईंधन आपका।`,
+};
+
+export const faqsHi: Faq[] = [arrival, night, price, oneDay, car, verified, monthly, payment, howToBook, number];
+
+/** The questions shown on each Hindi city page. */
+export const cityFaqsHi: Faq[] = [arrival, night, verified, car, oneDay, number];
 
 /** Pre-filled WhatsApp message for the Hindi pages. */
 export const waMessageHi = (cityName?: string) =>

@@ -48,7 +48,12 @@ export default function DriversPage() {
             </ButtonAnchor>
           </>
         }
-      />
+      >
+        <p lang="hi" className="text-fg-muted measure mt-5">
+          ड्राइवर की नौकरी चाहिए? रायपुर, भिलाई, दुर्ग और बिलासपुर में ड्राइवर जॉब के लिए नीचे का फ़ॉर्म भरें या कॉल
+          करें। कमर्शियल लाइसेंस ज़रूरी है।
+        </p>
+      </PageHero>
 
       <Section id="perks" title="What you get" headingLevel={2}>
         <StatBlock stats={driverStats} className="mb-14" />

@@ -13,10 +13,10 @@ export const dynamic = 'force-static';
 
 type Entry = MetadataRoute.Sitemap[number];
 
-/* Build time, not a hardcoded date. `force-static` evaluates this once during
-   `next build`, so every deploy stamps the day it actually shipped instead of
-   slowly drifting into a lie about when the content last changed. */
-const LAST_MODIFIED = new Date();
+/* The day these pages' words last changed: move it when you change them. Not the
+   build time — Google ignores dates that move on every deploy. */
+const LAST_MODIFIED = new Date('2026-12-27');
+const LEGAL: Record<string, Date> = { '/privacy/': new Date('2026-11-01'), '/terms/': new Date('2026-08-22') };
 
 const CORE: ReadonlyArray<Pick<Entry, 'url' | 'changeFrequency' | 'priority'>> = [
   { url: '/', changeFrequency: 'weekly', priority: 1 },
@@ -49,7 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const core: Entry[] = CORE.map((entry) => ({
     ...entry,
     url: `${site.url}${entry.url}`,
-    lastModified: LAST_MODIFIED,
+    lastModified: LEGAL[entry.url] ?? LAST_MODIFIED,
     ...(entry.url in HINDI_TWIN && { alternates: pair(entry.url, HINDI_TWIN[entry.url] ?? '') }),
   }));
 

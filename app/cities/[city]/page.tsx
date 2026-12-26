@@ -9,7 +9,7 @@ import { PricingCards } from '@/components/sections/PricingCards';
 import { ServicesGrid } from '@/components/sections/ServicesGrid';
 import { Accordion } from '@/components/ui/Accordion';
 import { Badge } from '@/components/ui/Badge';
-import { PlaceLinks, ServiceLinks } from '@/components/sections/LocalBlocks';
+import { PlaceLinks, PriceLine, ServiceLinks } from '@/components/sections/LocalBlocks';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Container, Section } from '@/components/ui/Section';
@@ -39,7 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return pageMeta({
     title: `Driver in ${city.name} — Hire a Verified Driver 24/7`,
-    description: `Need a driver near you in ${city.name}? A police-verified, sober driver for your own car — hourly, full day, monthly or night. About 30 min, 24/7, from ${priceText.startingFrom}.`,
+    // Raipur keeps the text that brings 40% of all clicks; the prices are tried on the other three first (27 Dec 2026).
+    description: city.isHq
+      ? `Need a driver near you in ${city.name}? A police-verified, sober driver for your own car — hourly, full day, monthly or night. About 30 min, 24/7, from ${priceText.startingFrom}.`
+      : `Hire a driver near you in ${city.name} for your own car: 1 hour ${priceText.oneHour}, 8 hours ${priceText.fullDay}. Hourly, full day, monthly or night. Police-verified, about 30 min, 24/7.`,
     path: `/cities/${city.slug}/`,
     languages: { en: `/cities/${city.slug}/`, hi: `/hi/cities/${city.slug}/` },
     ogImageAlt: `${site.name} — verified drivers in ${city.name}`,
@@ -64,6 +67,14 @@ export default async function CityPage({ params }: Props) {
       a: `Call ${formatPhone(site.phone)} or fill in the form on this page. DriveBuddy sends the nearest police-verified driver to your address in ${city.name} — usually in about 30 minutes, at any hour. Areas we are booked in most: ${city.areas.slice(0, 6).join(', ')}.`,
     },
     ...cityFaqs,
+    {
+      q: `Can I get an urgent driver in ${city.name}?`,
+      a: `Yes, day or night. Call ${formatPhone(site.phone)} instead of filling in the form. We aim to have a driver with you about 30 minutes after we confirm, anywhere in ${city.name}.`,
+    },
+    {
+      q: `Is DriveBuddy a car rental with driver in ${city.name}?`,
+      a: `No, we are a driver service: you book a driver by the hour, day or month for your own car. We do not rent out cars. Only for weddings and events can we also bring a car, always with our driver.`,
+    },
   ];
 
   const trail = [
@@ -80,6 +91,7 @@ export default async function CityPage({ params }: Props) {
         trail={trail}
         actions={
           <>
+            <PriceLine />
             <ButtonAnchor href={telHref} size="lg">
               <PhoneIcon className="size-5" />
               <span className="tabular">{formatPhone(site.phone)}</span>
@@ -102,7 +114,7 @@ export default async function CityPage({ params }: Props) {
         id="coverage"
         eyebrow="Coverage"
         title={`How we cover ${city.name}`}
-        lede={city.coverage}
+        lede={`${city.coverage} DriveBuddy is a driver service in ${city.name}: book a car driver for an hour, one day or every month.`}
       >
         <div className="grid gap-5 lg:grid-cols-2">
           <Card>

@@ -44,7 +44,7 @@ export type SiteSettings = {
     outstation: Range;
     /** Cheaper days for places closer by: one-way road km from the pickup city, nearest first (the first: same-day drops). */
     outstationNear: readonly NearRate[];
-    /** Added once to a local package when any of its time is between 8 PM and 6 AM. */
+    /** Added once to a local package when any of its time is between 12 AM and 5 AM. */
     nightExtra: number;
     /** oneHour + nightExtra (checked). */
     nightFrom: number;

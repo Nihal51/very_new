@@ -20,7 +20,7 @@ const trail = [{ name: 'Pricing', path: '/pricing/' }];
 export const metadata: Metadata = pageMeta({
   title: 'Driver Charges & Hourly Rates in Chhattisgarh',
   description:
-    `Driver charges: ${priceText.oneHour} for 1 hour, ${priceText.threeHours} for 3 h, ${priceText.fullDay} a day, ${priceText.twelveHours} for 12 h, ${priceText.outstationSpan} a day outstation, ${priceText.nightExtra} extra at night. No hidden fees.`,
+    `Driver charges: ${priceText.oneHour} for 1 hour, ${priceText.threeHours} for 3 h, ${priceText.fullDay} a day, ${priceText.twelveHours} for 12 h, ${priceText.outstationSpan} a day outstation, ${priceText.nightExtra} extra 12–5 AM. No hidden fees.`,
   path: '/pricing/',
 });
 
@@ -57,7 +57,7 @@ export default function PricingPage() {
         trail={trail}
       />
 
-      <Section id="rates" title="Driver charges" headingLevel={2}>
+      <Section id="rates" title="Driver charges per day and per hour" headingLevel={2}>
         <PricingCards />
       </Section>
 

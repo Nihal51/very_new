@@ -165,7 +165,7 @@ test('price estimates: the robot and the admin panel give the same answer from t
     { package: 'local-full-day', quote: { amount: 1100.5 } },
     { package: 'medical-emergency', quote: { amount: 900 } },
     { package: 'night-driver', acceptedPrice: { amount: 99 } },
-    ...['06:00', '05:59', '16:59', '17:00', '17:01', '12:00', '12:01', '20:00', '00:00', ''].flatMap((t) =>
+    ...['05:00', '04:59', '20:59', '21:00', '21:01', '12:00', '12:01', '23:30', '00:00', ''].flatMap((t) =>
       ['1-hour-300', '3-hours-600', 'local-full-day', 'local-12-hours', 'outstation'].map((pkg) => ({
         package: pkg, preferredTime: t && `2026-12-27T${t}`, createdAt: new Date('2026-12-26T18:00:00Z'), trip: trip(1600),
       })),
@@ -185,16 +185,16 @@ test('price estimates: the robot and the admin panel give the same answer from t
   assert.deepEqual(estimateOf({ package: 'local-full-day' }, p), { amount: p.fullDay.to, basis: 'fullDay' });
   assert.deepEqual(estimateOf({ package: 'night-driver' }, p), { amount: p.nightFrom, basis: 'night' });
   assert.deepEqual(estimateOf({ package: 'wedding-event' }, p), { amount: 0, basis: '' });
-  // The night charge: once, when any of the booked time is between 8 PM and 6 AM.
+  // The night charge: once, when any of the booked time is between 12 AM and 5 AM.
   const at = (pkg, time, more) => estimateOf({ package: pkg, preferredTime: `2026-12-27T${time}`, ...more }, p);
   const night = (e) => e.nightExtra ?? 0;
-  assert.deepEqual(at('3-hours-600', '19:00'), { amount: p.threeHours + p.nightExtra, basis: 'fixed', nightExtra: p.nightExtra });
-  assert.equal(at('local-full-day', '14:00').amount, p.fullDay.to + p.nightExtra);
-  assert.equal(at('local-12-hours', '09:00').amount, p.twelveHours + p.nightExtra);
-  assert.equal(at('1-hour-300', '05:00').amount, p.oneHour + p.nightExtra);
-  assert.equal(night(at('3-hours-600', '17:00')), 0, 'ends at 8 PM');
-  assert.equal(night(at('local-12-hours', '08:00')), 0, 'ends at 8 PM');
-  assert.equal(night(at('1-hour-300', '06:00')), 0, 'starts at 6 AM');
+  assert.deepEqual(at('3-hours-600', '22:00'), { amount: p.threeHours + p.nightExtra, basis: 'fixed', nightExtra: p.nightExtra });
+  assert.equal(at('local-full-day', '17:00').amount, p.fullDay.to + p.nightExtra);
+  assert.equal(at('local-12-hours', '13:00').amount, p.twelveHours + p.nightExtra);
+  assert.equal(at('1-hour-300', '04:30').amount, p.oneHour + p.nightExtra);
+  assert.equal(night(at('3-hours-600', '21:00')), 0, 'ends at 12 AM');
+  assert.equal(night(at('local-12-hours', '12:00')), 0, 'ends at 12 AM');
+  assert.equal(night(at('1-hour-300', '05:00')), 0, 'starts at 5 AM');
   assert.equal(night(at('3-hours-600', '22:00', { quote: { amount: 900 } })), 0, 'the price agreed on the call has it already');
   assert.equal(night(at('outstation', '22:00', { trip: trip(1600) })), 0, 'not on trips');
   // As soon as possible: from when it was booked (11:30 PM and 9:30 AM in India).
@@ -207,7 +207,7 @@ test('price estimates: the robot and the admin panel give the same answer from t
   assert.equal(estimateBasisText(estimateOf({ package: 'night-driver' }, p), p, range), 'night driver from-price');
   assert.equal(estimateBasisText(estimateOf({ package: 'one-way-drop', trip: trip(1600) }, p), p, range), 'the trip estimate the customer saw');
   assert.equal(estimateBasisText(estimateOf({ package: '1-hour-300' }, p), p, range), 'fixed package price');
-  assert.equal(estimateBasisText(at('1-hour-300', '22:00'), p, range), `fixed package price + ${p.nightExtra}-${p.nightExtra} for the night`);
+  assert.equal(estimateBasisText(at('1-hour-300', '23:30'), p, range), `fixed package price + ${p.nightExtra}-${p.nightExtra} for the night`);
   assert.equal(estimateBasisText({ amount: 0, basis: '' }, p, range), '');
   // Instant confirmation is not widened: a logged-in full-day booking still waits for the office.
   assert.equal(robot.instantConfirmable({ package: 'local-full-day', customerUid: 'u1', status: 'new', ref: 'DB-1' }, ''), false);

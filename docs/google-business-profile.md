@@ -142,7 +142,7 @@ price, then the description (300 characters each).
 | Driver on hire — 3 hours | ₹600 | Our most-booked option. Three hours with a professional driver for shopping, a family visit or a round of appointments. Waiting time included, no extra charge while you are stopped. |
 | Local full day driver — 8 hours | ₹1000–1200 | A driver for the working day, eight hours anywhere inside the city. Suits weddings, guests visiting from out of town, office duty and long days of running about. Fuel and parking are yours. |
 | Outstation driver | ₹1200–1500 | A driver for intercity travel in your own car — Raipur to Bilaspur, Jagdalpur, Nagpur or anywhere else. Experienced on highways and comfortable with night driving. Return duty available. |
-| Night driver — 8 PM to 6 AM | from ₹500 | A sober driver to bring you and your car home after a party, a wedding or a late shift. The safe, legal alternative to driving after a drink, and far cheaper than the consequences. |
+| Night driver — 8 PM to 6 AM | from ₹300 (₹300 extra once, 12–5 AM) | A sober driver to bring you and your car home after a party, a wedding or a late shift. The safe, legal alternative to driving after a drink, and far cheaper than the consequences. |
 | Hospital and emergency driver | Priority dispatch | Priority dispatch for a hospital run, a check-up or a discharge. Calm, unhurried driving, help getting an elderly or unwell passenger in and out of the car. Call directly for the fastest response. |
 
 Prices must match the website. If you change one, change both — a price on Google
@@ -234,7 +234,7 @@ account, then answer each from the business account.
 | How quickly can a driver reach me? | About 30 minutes across Raipur, Bhilai and Durg. Call +91 91114 73929 if you need someone sooner and we will dispatch the nearest driver. |
 | Are the drivers checked? | Yes. Government ID and a criminal background check before onboarding, a breathalyser test before every shift, and a minimum of five years professional driving. |
 | What does it cost? | ₹300 for one hour, ₹600 for three hours, ₹1000–1200 for a local full day of eight hours, ₹1200–1500 for outstation. Full list at thedrivebuddy.in/pricing/ |
-| Do you work at night? | Yes, 24 hours. The night service runs 8 PM to 6 AM from ₹500 — mostly people getting themselves and their car home safely after a function. |
+| Do you work at night? | Yes, 24 hours. The night service runs 8 PM to 6 AM at the normal price; ₹300 is added once only if part of the booking is between 12 AM and 5 AM — mostly people getting themselves and their car home safely after a function. |
 | Can a driver take my parents to hospital? | Yes. Hospital and emergency runs get priority dispatch, and drivers help an elderly or unwell passenger in and out of the car. Call rather than book online for the fastest response. |
 | Can I book a driver for an outstation trip? | Yes, in your own car, anywhere from Chhattisgarh. Drivers are experienced on highways and comfortable driving at night. Return duty is available. |
 | Do you serve Bilaspur? | Yes — book at thedrivebuddy.in/cities/bilaspur/ or call +91 91114 73929. Bilaspur is not in this profile's service area yet because our drivers are dispatched from Raipur, but the booking works the same way. |
@@ -250,7 +250,7 @@ Post once a week. Only the first ~150 characters show before **Read more**, so t
 point goes first. Four to start with:
 
 > **Going out this weekend?** Book a sober driver and bring your own car home
-> safely. ₹500 for the night, across Raipur, Bhilai and Durg. Call
+> safely. ₹300 for one hour until midnight, across Raipur, Bhilai and Durg. Call
 > +91 91114 73929. — button: *Book*
 
 > **Guests visiting from out of town?** A full-day driver is ₹1000 for eight hours

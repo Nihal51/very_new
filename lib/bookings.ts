@@ -16,7 +16,7 @@ export const PACKAGE_NAMES: Record<string, string> = {
   'local-full-day': 'Local full day (8 hrs)',
   'local-12-hours': '12 hours in the city',
   outstation: 'Outstation trip',
-  'night-driver': 'Night driver (8 PM – 6 AM)',
+  'night-driver': 'Night driver',
   'medical-emergency': 'Hospital / emergency',
   'monthly-basic': 'Monthly driver – Basic',
   'monthly-premium': 'Monthly driver – Premium',

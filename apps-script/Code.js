@@ -167,7 +167,7 @@ var PACKAGE_NAMES = {
   'local-full-day': 'Local full day (8 hrs)',
   'local-12-hours': '12 hours in the city',
   outstation: 'Outstation trip',
-  'night-driver': 'Night driver (8 PM – 6 AM)',
+  'night-driver': 'Night driver',
   'medical-emergency': 'Hospital / emergency',
   'monthly-basic': 'Monthly driver – Basic',
   'monthly-premium': 'Monthly driver – Premium',
@@ -1542,7 +1542,7 @@ function agreedPriceOf(b) {
  *   ({ amount: 0, basis: '' }): the office prices it on the call.
  * Each amount counts only as whole rupees from 100 to 500000; an odd one is
  * passed over for the next. The site's price for 1, 3, 8 or 12 hours gets
- * prices.nightExtra once when the booked time touches 8 PM to 6 AM (a booking
+ * prices.nightExtra once when the booked time touches 12 AM to 5 AM (a booking
  * without a time counts from when it was made); an agreed price has it already.
  */
 function estimateOf(b, prices) {
@@ -1574,11 +1574,11 @@ function estimateOf(b, prices) {
   return { amount: 0, basis: '' };
 }
 
-/** Is any of the booked time (its start, "2026-12-27T19:00" India time, and the package's hours) between 8 PM and 6 AM? */
+/** Is any of the booked time (its start, "2026-12-27T19:00" India time, and the package's hours) between 12 AM and 5 AM? */
 function touchesNight(start, hours) {
   var from = Number(String(start).slice(11, 13)) * 60 + Number(String(start).slice(14, 16));
   if (String(start).length < 16) return false;
-  return from < 6 * 60 || from + hours * 60 > 20 * 60;
+  return from < 5 * 60 || from + hours * 60 > 24 * 60;
 }
 
 /** Does this booking's estimate need the site's prices (a package priced on the site, with no agreed or trip price)? */

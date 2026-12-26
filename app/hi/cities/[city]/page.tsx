@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import {
   HindiActions,
+  HindiCities,
   HindiClosing,
   HindiPrices,
   HindiServices,
@@ -143,6 +144,10 @@ export default async function HindiCityPage({ params }: Props) {
         <div className="max-w-3xl">
           <Accordion items={cityFaqsHi} name="hi-city-faq" defaultOpenFirst />
         </div>
+      </Section>
+
+      <Section id="cities" eyebrow="शहर" title="चारों शहरों में ड्राइवर">
+        <HindiCities />
       </Section>
 
       <HindiClosing

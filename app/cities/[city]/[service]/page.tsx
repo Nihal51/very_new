@@ -6,6 +6,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { LocalBooking, PlaceLinks, ServiceLinks } from '@/components/sections/LocalBlocks';
 import { MonthlyPlans } from '@/components/sections/MonthlyPlans';
+import { OneWayPrices } from '@/components/sections/OneWayPrices';
 import { PageHero } from '@/components/sections/PageHero';
 import { PricingCards } from '@/components/sections/PricingCards';
 import { Accordion } from '@/components/ui/Accordion';
@@ -14,6 +15,7 @@ import { Section } from '@/components/ui/Section';
 import { CheckIcon, PhoneIcon, WhatsappIcon } from '@/components/icons';
 import { cities, faqs, getCity, servicePackage, services } from '@/lib/content';
 import {
+  cityServiceNotes,
   cityServicePairs,
   cityServicePath,
   fitDescription,
@@ -24,6 +26,7 @@ import {
 } from '@/lib/local-seo';
 import { breadcrumbSchema, cityServiceSchema, faqSchema } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
+import { priceText } from '@/lib/settings';
 import { formatPhone, site, telHref, waHref } from '@/lib/site';
 
 export function generateStaticParams() {
@@ -41,11 +44,16 @@ async function resolve(params: Props['params']) {
   return city && service ? { city, service } : null;
 }
 
+/** "a personal driver", "an airport & outstation driver" */
+const aOrAn = (title: string) => `${/^[aeiou]/i.test(title) ? 'an' : 'a'} ${title.toLowerCase()}`;
+
 function describe(cityName: string, service: (typeof services)[number]) {
   return fitDescription(
     `${service.title} in ${cityName}: ${service.short} Police-verified, sober drivers, 24/7 — call or book online.`,
+    // The monthly pages keep the words they rank with.
+    ...(service.tiers ? [] : [`${service.title} in ${cityName}: ${service.short} Police-verified, sober drivers, 24/7.`]),
     `${service.title} in ${cityName}: ${service.short}`,
-    `Book a ${service.title.toLowerCase()} in ${cityName} — police-verified, sober drivers for your own car, 24/7. Call or book online.`,
+    `Book ${aOrAn(service.title)} in ${cityName} — police-verified, sober drivers for your own car, 24/7. Call or book online.`,
   );
 }
 
@@ -80,10 +88,11 @@ export default async function CityServicePage({ params }: Props) {
   const name = `${service.title} in ${city.name}`;
   const terms = serviceSearchTerms[service.slug] ?? [];
   const { quote, tiers } = service;
+  const note = cityServiceNotes[`${city.slug}/${service.slug}`];
 
   const localFaqs = [
     {
-      q: `How do I book a ${service.title.toLowerCase()} in ${city.name}?`,
+      q: `How do I book ${aOrAn(service.title)} in ${city.name}?`,
       a: `Call ${formatPhone(site.phone)}, message us on WhatsApp or use the form on this page. Tell us your address in ${city.name} and what you need — we call back within minutes and confirm the driver${quote ? ' and a fixed price' : ''}.`,
     },
     ...(service.faqs ?? []),
@@ -107,6 +116,7 @@ export default async function CityServicePage({ params }: Props) {
         trail={trail}
         actions={
           <>
+            {tiers && <p className="w-full font-semibold">Plans from {priceText.basicFrom} a month</p>}
             <ButtonAnchor href={telHref} size="lg">
               <PhoneIcon className="size-5" />
               <span className="tabular">{formatPhone(site.phone)}</span>
@@ -124,7 +134,7 @@ export default async function CityServicePage({ params }: Props) {
         )}
       </PageHero>
 
-      <Section id="included" eyebrow="Included" title={`What you get in ${city.name}`} lede={city.coverage}>
+      <Section id="included" eyebrow="Included" title={`What you get in ${city.name}`} lede={note ?? city.coverage}>
         <ul className="grid gap-3 sm:grid-cols-2">
           {service.includes.map((item) => (
             <li key={item} className="flex gap-3 text-[0.9375rem]">
@@ -133,6 +143,7 @@ export default async function CityServicePage({ params }: Props) {
             </li>
           ))}
         </ul>
+        {note && <p className="text-fg-muted measure mt-8">{city.coverage}</p>}
       </Section>
 
       {tiers ? (
@@ -170,6 +181,8 @@ export default async function CityServicePage({ params }: Props) {
         </Section>
       )}
 
+      {service.slug === 'one-way-car-drop' && <OneWayPrices city={city.name} />}
+
       <LocalBooking where={city.name} city={city.name} pkg={servicePackage[service.slug]} />
 
       <Section id="areas" eyebrow="Areas" title={`${service.title} anywhere in ${city.name}`}>
@@ -198,7 +211,7 @@ export default async function CityServicePage({ params }: Props) {
       </Section>
 
       <ClosingCTA
-        title={`Need a ${service.title.toLowerCase()} in ${city.name}?`}
+        title={`Need ${aOrAn(service.title)} in ${city.name}?`}
         lede={
           quote?.note
             ? `Call or WhatsApp us for one fixed quote — police-verified, sober drivers, anywhere in ${city.name}.`

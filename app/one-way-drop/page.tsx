@@ -139,7 +139,7 @@ const faqs = [
   },
   {
     q: 'How many days will my drop take?',
-    a: `About ${settings.outstation.kmPerDay} km — ${priceText.outstationHours} — of driving a day, resting at night. From Raipur, Nagpur, Jabalpur or Visakhapatnam is one day; Hyderabad, Kolkata, Mumbai or Delhi two; Bengaluru or Chennai three. Want it sooner? Ask for day and night driving (the same price). Want the driver to stay with you? Book an outstation trip, priced by the day.`,
+    a: `About ${settings.outstation.kmPerDay} km — ${priceText.outstationHours} — of driving a day, resting at night. From Raipur, Nagpur, Jabalpur or Visakhapatnam is one day; Hyderabad, Kolkata, Mumbai or Delhi two; Bengaluru or Chennai three. Want it sooner? Ask for day and night driving: the drive costs the same, without the charge for each night on the road. Want the driver to stay with you? Book an outstation trip, priced by the day.`,
   },
   {
     q: 'What else do I pay for?',
@@ -157,7 +157,7 @@ export default function OneWayDropPage() {
       <PageHero
         eyebrow="One-way drop"
         title="One-way drop to another city — you and your car, or just the car"
-        lede={`A verified driver drives your car from Raipur, Bhilai, Durg or Bilaspur to any city, then comes home by bus or train. ${priceText.sameDayDrop} for a same-day drop up to ${priceText.sameDayKm}; farther, ${priceText.timeRule}. His wait and his train home are included.`}
+        lede={`A verified driver drives your car from Raipur, Bhilai, Durg or Bilaspur to any city, then comes home by bus or train. ${priceText.sameDayDrop} for a same-day drop up to ${priceText.sameDayKm}; farther, ${priceText.timeRule}. The train ride itself is never charged; you book his ticket.`}
         trail={trail}
         actions={
           <>

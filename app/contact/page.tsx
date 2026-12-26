@@ -102,8 +102,8 @@ export default function ContactPage() {
                 </h2>
                 <p className="tabular text-display-sm font-display mt-3">24 / 7</p>
                 <p className="text-fg-muted mt-2 text-sm">
-                  Every day of the year. Between 8 PM and 6 AM, {priceText.nightExtra} is added
-                  to the normal price.
+                  Every day of the year. {priceText.nightExtra} is added once only if part of your booking
+                  is between 12 AM and 5 AM.
                 </p>
               </Card>
 

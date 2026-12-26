@@ -76,11 +76,11 @@ function whole(v: unknown): number {
   return Number.isInteger(n) && n >= 100 && n <= 500000 ? n : 0;
 }
 
-/** Is any of the booked time (its start, India time, and the package's hours) between 8 PM and 6 AM? */
+/** Is any of the booked time (its start, India time, and the package's hours) between 12 AM and 5 AM? */
 export function touchesNight(start: string, hours: number): boolean {
   if (start.length < 16) return false; // no time
   const from = Number(start.slice(11, 13)) * 60 + Number(start.slice(14, 16));
-  return from < 6 * 60 || from + hours * 60 > 20 * 60;
+  return from < 5 * 60 || from + hours * 60 > 24 * 60;
 }
 
 /**

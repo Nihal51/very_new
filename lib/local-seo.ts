@@ -306,6 +306,42 @@ export const serviceSearchTerms: Record<string, string[]> = {
   'one-way-car-drop': ['one-way driver', 'car drop driver', 'driver to deliver my car'],
 };
 
+/**
+ * What is true of one service in one city, from the facts in content.ts,
+ * the towns above and lib/outstation.ts. Google skipped these pages while they
+ * differed only by the city's name (Search Console, 27 Dec 2026).
+ */
+export const cityServiceNotes: Record<string, string> = {
+  'raipur/medical-transport':
+    'The driver comes to your home in Raipur, takes the patient to AIIMS Raipur or any other hospital in your own car, and waits until the appointment is over. We also bring patients in from Arang, Mahasamund and Tilda-Neora, where a hospital visit in Raipur is a common reason to book.',
+  'bhilai/medical-transport':
+    'For a visit to Sector 9 Hospital, the driver picks up the patient from any sector, Supela, Smriti Nagar or Junwani, helps them into the car and waits until the appointment ends. Bhilai and Durg are one zone for us, so we also drive to the District Hospital in Durg.',
+  'durg/medical-transport':
+    'The District Hospital and the railway station are the two places we are booked for most in Durg. For a hospital visit, the driver waits through the appointment and then drives the patient home. In festival weeks, please call a little early: traffic is heavy in the narrow market lanes.',
+  'bilaspur/medical-transport':
+    'In Bilaspur, most of our hospital trips are to CIMS and Apollo Hospital, often with elderly patients, so we send drivers who are patient and drive gently. The driver waits through the appointment. Families in Janjgir and Champa also book us for hospital visits in Bilaspur; from there, please book ahead.',
+  'raipur/airport-outstation':
+    'Swami Vivekananda Airport at Mana is the trip we drive most in Raipur, so our drivers know the terminal well. Tell us your flight and the driver meets you at arrivals. For longer trips in your own car, Bilaspur is about 113 km from Raipur by road and Nagpur about 284 km.',
+  'bhilai/airport-outstation':
+    'The nearest big airport is Swami Vivekananda Airport in Raipur, and Raipur is about 33 km from Bhilai by road. The driver takes you there in your own car, or meets you at arrivals when you fly back. For longer highway trips, we can arrange a night halt.',
+  'durg/airport-outstation':
+    'Durg is about 40 km from Raipur by road, and our drivers take you to Swami Vivekananda Airport there or meet you at arrivals. In the other direction, Rajnandgaon is west of Durg on the NH-53 highway, and we also drive families to Dongargarh for darshan, in their own car.',
+  'bilaspur/airport-outstation':
+    'We do pickups and drops at Bilasa Devi Kevat Airport in Bilaspur. If your flight is from Raipur, the drive is about 113 km and the driver takes you in your own car. From Bilaspur we also drive to Korba, Raigarh and Ambikapur, with a night halt if you ask for one.',
+  'raipur/wedding-event-driver':
+    'For a wedding in Raipur, our drivers collect guests from Raipur Junction and Swami Vivekananda Airport, and each family car gets its own driver for the baraat. After the function they drop people home, whether that is Shankar Nagar, Telibandha or VIP Road. Short of cars? We can bring one, with our driver.',
+  'bhilai/wedding-event-driver':
+    'The nearest main station to Bhilai is Durg Junction, so our drivers collect wedding guests there and bring them to Bhilai. Each family car gets its own driver for the baraat, and after a late function we drop guests home in the sectors, Nehru Nagar, Supela or Smriti Nagar.',
+  'durg/wedding-event-driver':
+    'For a wedding in Durg, our drivers collect guests from Durg Junction and drop them home after the function. Durg and Bhilai are one zone for us, so drivers from both cities can work on the same event. For the baraat, we send drivers who use the narrow market lanes every day.',
+  'bilaspur/wedding-event-driver':
+    'For a wedding in Bilaspur, our drivers collect guests from Bilaspur Junction and Bilasa Devi Kevat Airport, drive the family cars in the baraat, and take people home late at night to Vyapar Vihar, Sarkanda, Mangla or Tifra. Tell us the date, the number of cars and the timings, and we quote the whole event.',
+  'durg/personal-driver':
+    'Market lanes in Durg are narrow and festival traffic is heavy, so we send a personal driver who uses these roads every day. The driver takes your own car to the market, the railway station or across to Bhilai, and waits for you during the booked hours.',
+  'bilaspur/personal-driver':
+    'In Bilaspur, people book a personal driver for campus runs to Guru Ghasidas University, often at odd hours, and for everyday errands in their own car. Book by the hour or for a full day. The same driver stays with you for the whole booking.',
+};
+
 export const cityServicePath = (city: Pick<City, 'slug'>, service: Pick<Service, 'slug'>) =>
   `/cities/${city.slug}/${service.slug}/`;
 

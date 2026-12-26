@@ -45,7 +45,7 @@ function body(): string {
     '## Prices (driver only; customer provides the car and fuel)',
     '',
     ...plans.map((p) => `- ${p.name}: ${p.price} ${p.unit}`),
-    `- Night, 8 PM to 6 AM: ${priceText.nightExtra} added once to the price for 1, 3, 8 or 12 hours`,
+    `- Night: ${priceText.nightExtra} added once to the price for 1, 3, 8 or 12 hours, only when part of the booking is between 12 AM and 5 AM`,
     ...monthlyPlans.map(
       (p) =>
         `- Monthly driver, ${p.name} plan: ${p.price} a month${p.joiningFee ? ` + ${p.joiningFee.toLowerCase()}` : ', no joining fee'}`,

@@ -115,11 +115,11 @@ export const settings = {
     outstationNear: [
       { upToKm: 160, from: 1050, to: 1350 }, //  same-day drops: Bilaspur, Kanker, Janjgir …
     ],
-    /* Night (decided 26 Dec 2026): added once to 1, 3, 8 and 12 hours when any part
-       of the booked time is between 8 PM and 6 AM: 3 hours from 7 PM = 600 + 300.
+    /* Night (decided 26 Dec 2026, hours 27 Dec 2026): added once to 1, 3, 8 and 12 hours when any part
+       of the booked time is between 12 AM and 5 AM: 3 hours from 10 PM = 600 + 300, from 9 PM = 600.
        Not on trips outside the city. */
     nightExtra: 300,
-    nightFrom: 600, //                        always oneHour + nightExtra: the lowest night price (the apps' "Night driver from")
+    nightFrom: 600, //                        always oneHour + nightExtra: the lowest price from 12 AM to 5 AM (the apps' "Night driver from")
     /* Local jobs (1 hour, 3 hours, full day, night) that run longer than the
        package: each started hour over it, after 15 minutes' grace, from the
        driver's Arrived → Job done taps in the Driver app. The bill is

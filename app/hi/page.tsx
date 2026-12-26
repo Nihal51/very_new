@@ -21,7 +21,7 @@ import { site } from '@/lib/site';
    "छत्तीसगढ़ में ड्राइवर सेवा" — the way the English home page targets
    "driver service in Chhattisgarh". The city queries belong to /hi/cities/<city>/. */
 const TITLE = 'छत्तीसगढ़ में ड्राइवर सेवा — 24/7, 30 मिनट में';
-const DESCRIPTION = `${cityListHi} में आपकी अपनी कार के लिए पुलिस-वेरिफ़ाइड, नशामुक्त ड्राइवर। 24 घंटे, लगभग 30 मिनट में, ${priceText.startingFrom} से।`;
+const DESCRIPTION = `ड्राइवर चाहिए? ${cityListHi} में आपकी अपनी कार के लिए पुलिस-वेरिफ़ाइड, नशामुक्त ड्राइवर। 24 घंटे, लगभग 30 मिनट में, ${priceText.startingFrom} से।`;
 
 export const metadata: Metadata = pageMeta({
   title: TITLE,

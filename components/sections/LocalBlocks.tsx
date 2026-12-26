@@ -5,7 +5,23 @@ import { ArrowRightIcon, Icon } from '@/components/icons';
 import { Container } from '@/components/ui/Section';
 import { services, type City } from '@/lib/content';
 import { cityServicePath, placePath, type Place } from '@/lib/local-seo';
+import { priceText } from '@/lib/settings';
 import { formatPhone, site, telHref } from '@/lib/site';
+
+/** The first line of a local page's buttons: what the hours cost, on the first phone screen. */
+export function PriceLine() {
+  return (
+    <p className="tabular w-full font-semibold">
+      <span className="block sm:inline">
+        1 hour {priceText.oneHour} · 3 hours {priceText.threeHours}
+      </span>
+      <span className="hidden sm:inline"> · </span>
+      <span className="block sm:inline">
+        8 hours {priceText.fullDay} · 12 hours {priceText.twelveHours}
+      </span>
+    </p>
+  );
+}
 
 /** The booking band used on every local page: the visitor never needs a second click. */
 export function LocalBooking({ where, note, city, pkg }: { where: string; note?: string; city: string; pkg?: string }) {

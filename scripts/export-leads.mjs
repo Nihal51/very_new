@@ -57,7 +57,7 @@ const SERVICE_LABELS = {
   'local-full-day': 'Local Full Day (8 hrs)',
   'local-12-hours': '12 Hours in the City',
   outstation: 'Outstation Trip',
-  'night-driver': 'Night Driver (8 PM – 6 AM)',
+  'night-driver': 'Night Driver',
   'medical-emergency': 'Hospital / Emergency',
   'monthly-basic': 'Monthly Driver — Basic plan',
   'monthly-premium': 'Monthly Driver — Premium plan',
