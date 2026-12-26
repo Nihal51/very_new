@@ -10,7 +10,7 @@ import { bookAheadTowns, OTHER_PLACE } from './local-seo';
 import { priceText, rupees, settings } from './settings';
 import type { Lang } from './when';
 
-const { basic, premium, threeHours, oneHour, fullDay, twelveHours, nightExtra, mealAllowance } = priceText;
+const { basic, premium, threeHours, oneHour, fullDay, twelveHours, nightExtra, mealAllowance, outstation } = priceText;
 const m = settings.monthly;
 const monthlyFrom = rupees(m.basic.from);
 const joiningFrom = rupees((m.basic.from * m.joiningFeePercent) / 100);
@@ -25,7 +25,7 @@ const en = {
     '3-hours-600': ['3 hours', threeHours],
     'local-full-day': ['8 hours', fullDay],
     'local-12-hours': ['12 hours', twelveHours],
-    outside: ['Outstation trip', 'by the day'],
+    outside: ['Outstation trip', `${outstation} a day`],
     oneway: ['One-way drop', 'by distance'],
     monthly: ['Monthly driver', `from ${monthlyFrom}`],
     'medical-emergency': ['Hospital', 'price on the call'],
@@ -130,7 +130,7 @@ const hi: typeof en = {
     '3-hours-600': ['3 घंटे', threeHours],
     'local-full-day': ['8 घंटे', fullDay],
     'local-12-hours': ['12 घंटे', twelveHours],
-    outside: ['आउटस्टेशन ट्रिप', 'दिन के हिसाब से'],
+    outside: ['आउटस्टेशन ट्रिप', `${outstation} रोज़`],
     oneway: ['वन-वे ड्रॉप', 'दूरी के हिसाब से'],
     monthly: ['महीने का ड्राइवर', `${monthlyFrom} से`],
     'medical-emergency': ['अस्पताल', 'कीमत कॉल पर'],

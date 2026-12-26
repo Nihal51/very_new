@@ -410,7 +410,7 @@ test('live status that cannot be had (busy) falls back to the timetable, so the 
 /* ----------------------------------------------- pricing from the train ---- */
 
 const rules = {
-  dayRate: { ...settings.prices.outstation },
+  dayRate: { from: 1450, to: 1750 }, // the prices of 8 Nov 2026
   nearRates: settings.prices.outstationNear,
   nearFromKm: settings.outstation.nearFromKm,
   dayTopFromKm: settings.outstation.dayTopFromKm,

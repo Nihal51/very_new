@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { JsonLd } from '@/components/JsonLd';
+import { BookCard } from '@/components/sections/BookCard';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
-import { LocalBooking, PlaceLinks, PriceLine, ServiceLinks } from '@/components/sections/LocalBlocks';
+import { LocalBooking, PlaceLinks, ServiceLinks } from '@/components/sections/LocalBlocks';
 import { PageHero } from '@/components/sections/PageHero';
 import { PricingCards } from '@/components/sections/PricingCards';
 import { Accordion } from '@/components/ui/Accordion';
@@ -142,9 +143,15 @@ export default async function PlacePage({ params }: Props) {
         title={`Driver in ${p.label}`}
         lede={t.lede}
         trail={trail}
+        book={
+          <BookCard
+            city={far ? p.name : c.name}
+            note={far ? 'We tell you the time and any travel charge on the call' : undefined}
+            className="bg-ink"
+          />
+        }
         actions={
           <>
-            {!far && <PriceLine />}
             <ButtonAnchor href={telHref} size="lg">
               <PhoneIcon className="size-5" />
               <span className="tabular">{formatPhone(site.phone)}</span>

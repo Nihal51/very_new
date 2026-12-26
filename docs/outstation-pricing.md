@@ -167,8 +167,8 @@ each 24 hours he is away × the day price for the distance
 - **Up to 160 km** (the first `prices.outstationNear` tier) he is home the
   same day: **one price for the trip**, ₹1,050 close by rising to ₹1,350 at
   160 km (Bilaspur ₹1,200, Kanker ₹1,250, Janjgir ₹1,350).
-- **Farther:** ₹1,450 rising to ₹1,750 at `outstation.dayTopFromKm` (300 km)
-  and beyond, for each 24 hours (Korba ₹1,550, Nagpur ₹1,700). If he drops
+- **Farther:** ₹1,500 for each 24 hours, never more (since 27 Dec 2026;
+  before, ₹1,450 rising to ₹1,750 at `outstation.dayTopFromKm`, 300 km). If he drops
   the car in 8 hours, the other 16 cover his waiting and his train home — no
   extra.
 - The day price for the distance (`dayRateFor`): from the first tier's
@@ -207,7 +207,7 @@ The days of the trip × the day price for the distance (the driver is with
 the customer the whole time), driving beyond `hoursPerDay` a day at
 `extraHour`. Back home within the 24 hours — up to `sameDayMaxHours` (14) of
 driving there and back — is one day; longer ones drive the distance twice.
-Raipur → Surat and back in 7 days: 7 × ₹1,750 = ₹12,250.
+Raipur → Surat and back in 7 days: 7 × ₹1,500 = ₹10,500.
 
 Small print for both: fuel, tolls and parking are extra; give the driver his
 meals or `mealAllowance` (₹300) a day. Closer than `localWithinKm` (60 km),
@@ -379,7 +379,7 @@ All in `site-settings.ts`:
 
 | Setting | Today | Meaning |
 | --- | --- | --- |
-| `prices.outstation` | 1450–1750 | Customer price for each 24 h of the driver's time, farther than the nearby tiers (rising with the distance) |
+| `prices.outstation` | 1500 | Customer price for each day, farther than the nearby tiers: never more (27 Dec 2026; 1450–1750 before) |
 | `outstation.oneWay` | 1500 for 200 km / 2.50 / 3.25 from 500 km / 300 a night / wait 100 an hour past 4 h, at most 1200, over 500 km / stops 100 an hour past 1 h / 1500 / 50 | One-way drops farther than the first tier (customer prices): `first`, `firstKm`, `perKm`, `perKmFarther`, `fartherFromKm`, `night`, `waitHour`, `waitFreeHours`, `waitMax`, `waitFromKm`, `stopsHour`, `stopsFreeHours`, `minimum`, `roundTo` |
 | `outstation.roadFactor` | 1.3 | A place not among ours: road km ≈ the straight line from the pickup city × this |
 | `outstation.drive` | 55 / 4 / 35 / 12 | One-way timings: `kmh`, a break after each full `breakEveryHours` of driving, `breakMinutes` long, `maxRoadHoursPerDay` on the road |

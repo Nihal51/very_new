@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { JsonLd } from '@/components/JsonLd';
+import { BookCard } from '@/components/sections/BookCard';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { LocalBooking, PlaceLinks, ServiceLinks } from '@/components/sections/LocalBlocks';
 import { MonthlyPlans } from '@/components/sections/MonthlyPlans';
@@ -26,7 +27,6 @@ import {
 } from '@/lib/local-seo';
 import { breadcrumbSchema, cityServiceSchema, faqSchema } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
-import { priceText } from '@/lib/settings';
 import { formatPhone, site, telHref, waHref } from '@/lib/site';
 
 export function generateStaticParams() {
@@ -114,9 +114,9 @@ export default async function CityServicePage({ params }: Props) {
         title={name}
         lede={`${service.body} In ${city.name} we are booked most for ${city.popular.toLowerCase()}.`}
         trail={trail}
+        book={<BookCard city={city.name} first={servicePackage[service.slug]} className="bg-ink" />}
         actions={
           <>
-            {tiers && <p className="w-full font-semibold">Plans from {priceText.basicFrom} a month</p>}
             <ButtonAnchor href={telHref} size="lg">
               <PhoneIcon className="size-5" />
               <span className="tabular">{formatPhone(site.phone)}</span>

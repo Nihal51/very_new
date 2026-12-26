@@ -3,13 +3,14 @@ import { notFound } from 'next/navigation';
 
 import { BookingForm } from '@/components/BookingForm';
 import { JsonLd } from '@/components/JsonLd';
+import { BookCard } from '@/components/sections/BookCard';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { PageHero } from '@/components/sections/PageHero';
 import { PricingCards } from '@/components/sections/PricingCards';
 import { ServicesGrid } from '@/components/sections/ServicesGrid';
 import { Accordion } from '@/components/ui/Accordion';
 import { Badge } from '@/components/ui/Badge';
-import { PlaceLinks, PriceLine, ServiceLinks } from '@/components/sections/LocalBlocks';
+import { PlaceLinks, ServiceLinks } from '@/components/sections/LocalBlocks';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Container, Section } from '@/components/ui/Section';
@@ -89,9 +90,9 @@ export default async function CityPage({ params }: Props) {
         title={`Hire a driver in ${city.name}, 24/7`}
         lede={city.intro}
         trail={trail}
+        book={<BookCard city={city.name} className="bg-ink" />}
         actions={
           <>
-            <PriceLine />
             <ButtonAnchor href={telHref} size="lg">
               <PhoneIcon className="size-5" />
               <span className="tabular">{formatPhone(site.phone)}</span>

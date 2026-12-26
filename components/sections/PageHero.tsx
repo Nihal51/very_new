@@ -56,6 +56,7 @@ export function PageHero({
   trail,
   home,
   actions,
+  book,
   children,
   className,
 }: {
@@ -65,18 +66,27 @@ export function PageHero({
   trail?: Crumb[];
   home?: Crumb;
   actions?: React.ReactNode;
+  /** The booking card: right after the title on a phone, beside the text on a computer. */
+  book?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
 }) {
   return (
     <div className={cn('border-border bg-bg-subtle border-b', className)}>
-      <Container className="py-10 sm:py-14 lg:py-16">
-        {trail && <Breadcrumbs trail={trail} home={home} className="mb-6" />}
-        {eyebrow && <p className="text-eyebrow text-accent-text uppercase">{eyebrow}</p>}
-        <h1 className={cn('text-display-lg max-w-4xl', eyebrow && 'mt-3')}>{title}</h1>
-        {lede && <p className="text-lede text-fg-muted measure mt-4">{lede}</p>}
-        {actions && <div className="mt-7 flex flex-wrap gap-3">{actions}</div>}
-        {children}
+      <Container className={cn('sm:py-14 lg:py-16', book ? 'py-6' : 'py-10')}>
+        {trail && <Breadcrumbs trail={trail} home={home} className={book ? 'mb-4 sm:mb-6' : 'mb-6'} />}
+        <div className={cn(!!book && 'grid gap-x-16 gap-y-5 lg:grid-cols-[1.05fr_0.95fr] lg:grid-rows-[auto_1fr] lg:gap-y-0')}>
+          <div>
+            {eyebrow && <p className="text-eyebrow text-accent-text uppercase">{eyebrow}</p>}
+            <h1 className={cn('text-display-lg max-w-4xl', eyebrow && 'mt-3')}>{title}</h1>
+          </div>
+          {book && <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">{book}</div>}
+          <div>
+            {lede && <p className="text-lede text-fg-muted measure mt-4">{lede}</p>}
+            {actions && <div className="mt-7 flex flex-wrap gap-3">{actions}</div>}
+            {children}
+          </div>
+        </div>
       </Container>
     </div>
   );

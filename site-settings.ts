@@ -103,15 +103,14 @@ export const settings = {
     oneHour: 300,
     threeHours: 600,
     twelveHours: 1400, //                     12 hours in the city (decide); also its drivers' offer estimate
-    fullDay: { from: 1200, to: 1200 }, //     Local Full Day, 8 hours: one price since 26 Dec 2026 (was 1000 to 1200). "to" is also the price a full-day job goes to drivers at by itself (decide)
+    fullDay: { from: 1000, to: 1000 }, //     Local Full Day, 8 hours: one price since 26 Dec 2026, 1000 since 27 Dec 2026 (was 1200). "to" is also the price a full-day job goes to drivers at by itself (decide)
     /* Per 24 HOURS of the driver's time on an outstation trip or one-way drop
        (decided 8 Nov 2026). It rises with the distance (one-way road km from
        the pickup city) — see outstation.nearFromKm and dayTopFromKm:
          up to 160 km (he is home the same day): ₹1,050 rising to ₹1,350, for
            the trip — Bilaspur 113 km ₹1,200, Janjgir 160 km ₹1,350;
-         farther: ₹1,450 rising to ₹1,750 at 300 km and beyond, for each 24 h —
-           Korba ₹1,550, Nagpur ₹1,700, Mumbai ₹1,750. */
-    outstation: { from: 1450, to: 1750 }, //  farther than the last nearby tier
+         farther: ₹1,500 for each 24 h, never more (27 Dec 2026; was ₹1,450 rising to ₹1,750). */
+    outstation: { from: 1500, to: 1500 }, //  farther than the last nearby tier
     outstationNear: [
       { upToKm: 160, from: 1050, to: 1350 }, //  same-day drops: Bilaspur, Kanker, Janjgir …
     ],

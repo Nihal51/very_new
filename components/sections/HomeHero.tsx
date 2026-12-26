@@ -1,11 +1,8 @@
-import Link from 'next/link';
-
-import { ArrowRightIcon, CertificateIcon, ClockIcon, NoAlcoholIcon, PhoneIcon, ShieldIcon, WhatsappIcon } from '@/components/icons';
+import { CertificateIcon, ClockIcon, NoAlcoholIcon, PhoneIcon, ShieldIcon, WhatsappIcon } from '@/components/icons';
+import { BookCard } from '@/components/sections/BookCard';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonAnchor } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Section';
-import { bookHref, bookingText } from '@/lib/booking-text';
-import { cn } from '@/lib/cn';
 import { cityListHi, waMessageHi } from '@/lib/content-hi';
 import { formatPhone, site, telHref, waHref } from '@/lib/site';
 import type { Lang } from '@/lib/when';
@@ -17,7 +14,6 @@ const words = {
     where: `Driver service in ${site.region} — Raipur, Bhilai, Durg & Bilaspur`,
     lede: 'Police-verified, breath-tested, professionally trained drivers at your doorstep in about 30 minutes, 24 hours a day. You keep your own car; we take the wheel.',
     chips: ['Police verified', 'Zero alcohol policy', 'Professionally trained', '30-minute arrival'],
-    pay: 'No payment now',
     message: `Hi ${site.name}, I need a driver.`,
   },
   hi: {
@@ -26,17 +22,10 @@ const words = {
     where: `छत्तीसगढ़ में ड्राइवर सेवा — ${cityListHi}`,
     lede: 'पुलिस-वेरिफ़ाइड, ब्रेथ-टेस्टेड और प्रशिक्षित ड्राइवर, 24 घंटे — आमतौर पर लगभग 30 मिनट में आपके दरवाज़े पर। कार आपकी रहती है, ड्राइविंग हम संभालते हैं।',
     chips: ['पुलिस वेरिफ़ाइड', 'शराब पर पूरी रोक', 'प्रशिक्षित ड्राइवर', 'लगभग 30 मिनट में'],
-    pay: 'अभी कोई पेमेंट नहीं',
     message: waMessageHi(),
   },
 };
 const chipIcons = [ShieldIcon, NoAlcoholIcon, CertificateIcon, ClockIcon];
-
-/** The booking's first question; each answer opens the form at its next one. */
-const HOURS = ['1-hour-300', '3-hours-600', 'local-full-day', 'local-12-hours'];
-const LONG = { outside: 'pkg=outstation', oneway: 'pkg=one-way-drop', monthly: 'pkg=monthly-basic&plan=ask' };
-const tile =
-  'flex flex-col justify-center rounded-xl border border-white/10 bg-white/[0.06] px-4 transition-colors duration-150 hover:border-accent hover:bg-accent/15 active:bg-accent/25';
 
 /**
  * The home page's first screen, in English and Hindi: the slogan, and the
@@ -44,7 +33,6 @@ const tile =
  * slogan; the rest of the pitch is under it, shown (Google reads the phone page).
  */
 export function HomeHero({ lang = 'en' }: { lang?: Lang }) {
-  const t = bookingText[lang];
   const w = words[lang];
   return (
     <section aria-labelledby="hero-heading" className="bg-ink text-fg-inverse relative overflow-hidden">
@@ -65,38 +53,8 @@ export function HomeHero({ lang = 'en' }: { lang?: Lang }) {
             </h1>
           </div>
 
-          <div
-            id="book"
-            className="border-ink-border bg-ink-soft/90 scroll-mt-24 rounded-2xl border p-5 shadow-lg sm:p-7 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-center"
-          >
-            <p className="font-display text-xl font-semibold sm:text-2xl">{t.tripTitle}</p>
-            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5">
-              {HOURS.map((id) => (
-                <li key={id}>
-                  <Link href={bookHref({ pkg: id, lang })} className={`${tile} min-h-18`}>
-                    <span className="text-[0.9375rem] text-white/75">{t.tiles[id]![0]}</span>
-                    <span className="tabular font-display text-accent text-2xl font-semibold">{t.tiles[id]![1]}</span>
-                  </Link>
-                </li>
-              ))}
-              {Object.entries(LONG).map(([id, query]) => (
-                <li key={id} className={id === 'monthly' ? 'col-span-2' : undefined}>
-                  <Link
-                    href={`${bookHref({ lang })}?${query}`}
-                    className={cn(tile, id === 'monthly' ? 'min-h-13 flex-row! items-center justify-between!' : 'min-h-18')}
-                  >
-                    <span className="font-semibold">{t.tiles[id]![0]}</span>
-                    <span className="flex items-center justify-between gap-2 text-sm text-white/70">
-                      {t.tiles[id]![1]}
-                      <ArrowRightIcon className="text-accent size-4 shrink-0" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-sm text-white/65">
-              {t.nightNote} · {w.pay}
-            </p>
+          <div id="book" className="scroll-mt-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-center">
+            <BookCard lang={lang} className="bg-ink-soft/90" />
           </div>
 
           <div className="lg:col-start-1 lg:row-start-2">

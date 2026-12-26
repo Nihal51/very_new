@@ -41,7 +41,7 @@ import { settings } from '../site-settings.ts';
 
 /** The same mapping as tripRules in lib/settings.ts (which uses the @/ alias Node cannot read). */
 const rules = {
-  dayRate: { ...settings.prices.outstation },
+  dayRate: { from: 1450, to: 1750 }, // the prices of 8 Nov 2026, kept here to test the rising day price
   nearRates: settings.prices.outstationNear,
   nearFromKm: settings.outstation.nearFromKm,
   dayTopFromKm: settings.outstation.dayTopFromKm,
@@ -111,9 +111,22 @@ test('road km: measured from Raipur, worked out from the other pickup cities', (
 
 test('the rule in site-settings.ts (8 Nov 2026): same-day drops up to 160 km, then each 24 h, ₹130 an hour past them', () => {
   assert.deepEqual(settings.prices.outstationNear, [{ upToKm: 160, from: 1050, to: 1350 }]);
-  assert.deepEqual(settings.prices.outstation, { from: 1450, to: 1750 });
+  assert.deepEqual(settings.prices.outstation, { from: 1500, to: 1500 });
   assert.deepEqual([settings.outstation.nearFromKm, settings.outstation.dayTopFromKm, settings.outstation.extraHour], [60, 300, 130]);
   assert.deepEqual([band.minProfitPercent, band.targetProfitPercent, band.maxProfitPercent], [20, 25, 30]);
+});
+
+test('a trip there and back never costs more than ₹1,500 a day (27 Dec 2026)', () => {
+  const now = { ...rules, dayRate: { ...settings.prices.outstation } };
+  for (const city of pickupCities)
+    for (const d of destinations)
+      for (const days of [0, 1, 3, 7]) {
+        const plan = planTrip(now, roadKm(city, d), 'round', days);
+        if (plan.local) continue;
+        const { from, to } = estimate(now, plan);
+        assert.ok(from === to && to <= 1500 * plan.days, `${city} → ${d.id}, ${plan.days} days: ₹${to}`);
+        if (plan.km > 160) assert.equal(to, 1500 * plan.days);
+      }
 });
 
 /* ------------------------------------------- the day price for the km ---- */
@@ -507,10 +520,10 @@ test('the price curve and the profit band are checked', () => {
 });
 
 test('profit guard: passes when the prices cover the costs', () => {
-  assert.doesNotThrow(() => checkSettings(settings, 'outstation=1050-1350; outstationNear=700-750; fullDay=700'));
+  assert.doesNotThrow(() => checkSettings(settings, 'outstation=1050-1250; outstationNear=700-750; fullDay=700'));
   assert.doesNotThrow(() => checkSettings(settings, ''));
   // The nearby tiers are a same-day trip: the long-trip cost no longer has to fit under them.
-  assert.doesNotThrow(() => checkSettings(settings, 'outstation=1050-1350'));
+  assert.doesNotThrow(() => checkSettings(settings, 'outstation=1050-1250'));
 });
 
 test('profit guard: a price too low stops the build, without printing the cost', () => {
