@@ -1,42 +1,102 @@
-import Link from 'next/link';
-
-import { ChevronDownIcon } from '@/components/icons';
+import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
+import { ButtonLink } from '@/components/ui/Button';
+import { CheckIcon } from '@/components/icons';
+import { cn } from '@/lib/cn';
 import { bookHref } from '@/lib/booking-text';
 import { extraRates, plans } from '@/lib/content';
 
-/** The price list: a tap on a price starts that booking. `compact`: without the rarer extras, which are on /pricing/. */
-export function PricingCards({ compact = false, city }: { compact?: boolean; city?: string }) {
+/**
+ * Pricing cards.
+ *
+ * On phones this is a horizontal snap rail rather than a four-up grid squashed
+ * into one column of stubs — the cards keep a readable width and swipe.
+ */
+/** `noArrivalPromise`: for towns outside the 30-minute zone, where the arrival time is agreed on the call. */
+export function PricingCards({ compact = false, noArrivalPromise = false, city }: { compact?: boolean; noArrivalPromise?: boolean; city?: string }) {
   return (
-    <div className="max-w-3xl">
-      <ul>
+    <div>
+      <div
+        className={cn(
+          // Mobile: full-bleed snap rail. sm and up: a real grid.
+          'snap-rail -mx-5 gap-4 px-5 pb-3',
+          'sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0',
+          'lg:grid-cols-3 xl:grid-cols-5',
+        )}
+        role="list"
+      >
         {plans.map((plan) => (
-          <li key={plan.id} className="border-border border-b">
-            <Link href={bookHref({ pkg: plan.pkg, city })} className="hover:bg-surface flex min-h-16 items-center gap-4 rounded-lg py-3">
-              <span className="flex-1">
-                <span className="block text-lg leading-snug font-semibold">{plan.name}</span>
-                <span className="text-fg-muted text-[0.9375rem]">{plan.blurb}</span>
-              </span>
-              <span className="tabular text-right">
-                <span className="block text-lg leading-snug font-bold">{plan.price}</span>
-                {plan.unit && <span className="text-fg-muted text-[0.9375rem]">{plan.unit}</span>}
-              </span>
-              <ChevronDownIcon className="text-fg-subtle size-5 shrink-0 -rotate-90" />
-            </Link>
-          </li>
+          <div key={plan.id} role="listitem" className="w-[16.5rem] sm:w-auto">
+            <Card
+              tone={plan.featured ? 'accent' : 'default'}
+              className={cn(
+                'flex h-full flex-col',
+                plan.featured && 'border-accent shadow-md',
+              )}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p
+                  className={cn(
+                    'text-eyebrow uppercase',
+                    plan.featured ? 'text-accent-text' : 'text-fg-subtle',
+                  )}
+                >
+                  {plan.eyebrow}
+                </p>
+                {plan.featured && <Badge tone="accent">Best value</Badge>}
+              </div>
+
+              <h3 className="font-display mt-3 text-lg font-semibold">{plan.name}</h3>
+
+              <p className="mt-4 flex items-baseline gap-1.5">
+                <span className="tabular font-display text-display-sm">{plan.price}</span>
+                <span className="text-fg-subtle text-sm">{plan.unit}</span>
+              </p>
+
+              <p className="text-fg-muted mt-3 text-sm">{plan.blurb}</p>
+
+              <ul className="mt-5 flex flex-col gap-2.5">
+                {plan.features.filter((f) => !(noArrivalPromise && /30-minute/.test(f))).map((feature) => (
+                  <li key={feature} className="flex gap-2.5 text-sm">
+                    <CheckIcon className="text-success mt-0.5 size-4 shrink-0" />
+                    <span className="text-fg-muted">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 pt-1">
+                <ButtonLink
+                  href={bookHref({ pkg: plan.pkg, city })}
+                  variant={plan.featured ? 'primary' : 'outline'}
+                  fullWidth
+                >
+                  Book this
+                </ButtonLink>
+              </div>
+            </Card>
+          </div>
         ))}
-        {(compact ? extraRates.slice(0, 1) : extraRates).map((rate) => (
-          <li key={rate.label} className="border-border flex min-h-16 items-center gap-4 border-b py-3 pr-9">
-            <span className="flex-1">
-              <span className="block text-lg leading-snug font-semibold">{rate.label}</span>
-              <span className="text-fg-muted text-[0.9375rem]">{rate.detail}</span>
-            </span>
-            <span className="tabular text-lg font-bold whitespace-nowrap">{rate.price}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="text-fg-muted mt-5 text-[0.9375rem]">
-        Driver charge only: the car and the fuel are yours. The price is agreed when you book. Extra hours are charged by the
-        hour. Pay by cash, UPI or bank transfer.
+      </div>
+
+      {!compact && (
+        <div className="border-border bg-bg-subtle mt-6 grid gap-4 rounded-2xl border p-5 sm:grid-cols-2 sm:p-6">
+          {extraRates.map((rate) => (
+            <div key={rate.label} className="flex items-baseline justify-between gap-4">
+              <div>
+                <p className="font-semibold">{rate.label}</p>
+                <p className="text-fg-subtle mt-0.5 text-sm">{rate.detail}</p>
+              </div>
+              <p className="tabular font-display text-lg font-bold whitespace-nowrap">
+                {rate.price}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className="text-fg-subtle mt-5 text-sm">
+        Rates are for the driver only — you provide the vehicle and fuel. Prices are agreed at
+        booking, with no hidden charges; extra hours are charged by the hour. Cash, UPI and bank transfer accepted.
       </p>
     </div>
   );

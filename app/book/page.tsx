@@ -7,7 +7,7 @@ import { pageMeta } from '@/lib/seo';
 import { priceText } from '@/lib/settings';
 
 export const metadata: Metadata = pageMeta({
-  title: 'Book a Verified Driver Online — 24 Hours',
+  title: 'Book a Verified Driver — 30-Minute Arrival',
   description:
     `Book a police-verified driver for your own car in Raipur, Bhilai, Durg or Bilaspur. Choose the hours, the day and the place; we confirm by phone. From ${priceText.startingFrom}.`,
   path: '/book/',

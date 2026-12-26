@@ -15,22 +15,25 @@ export function Accordion({
   items,
   name = 'faq',
   className,
+  defaultOpenFirst = false,
 }: {
   items: AccordionItem[];
   name?: string;
   className?: string;
+  defaultOpenFirst?: boolean;
 }) {
   return (
     <div className={cn('divide-border divide-y border-border border-y', className)}>
-      {items.map((item) => (
+      {items.map((item, i) => (
         <details
           key={item.q}
           name={name}
+          open={defaultOpenFirst && i === 0}
           className="group"
         >
           <summary
             className={cn(
-              'flex w-full items-center justify-between gap-4 py-4 text-left',
+              'flex w-full items-center justify-between gap-4 py-5 text-left',
               'font-display text-base font-semibold sm:text-lg',
               'transition-colors duration-150 hover:text-accent-text',
             )}

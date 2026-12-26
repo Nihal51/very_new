@@ -27,7 +27,14 @@ export type Service = {
   heading: string;
   metaTitle: string;
   metaDescription: string;
+  badge?: string;
   includes: string[];
+  /**
+   * The newer, quote-priced services. They get their own row on /services and a
+   * "Also available" strip on the home page instead of a full card, so the four
+   * hourly services keep the home page's two-by-two grid.
+   */
+  extra?: boolean;
   /**
    * Set for services that are not sold at the hourly rates: the landing page then
    * shows how the quote is worked out instead of the hourly price cards, which
@@ -191,6 +198,7 @@ export const services: Service[] = [
     metaTitle: 'Personal Driver on Hire, Hourly or Full Day',
     metaDescription:
       `Hire a personal driver for your own car in Raipur, Bhilai, Durg and Bilaspur — hourly, half-day or full day. Police-verified, sober, from ${priceText.oneHour}.`,
+    badge: 'Most booked',
     includes: [
       'Hourly, half-day or full-day booking',
       'Same driver for the whole booking',
@@ -208,6 +216,7 @@ export const services: Service[] = [
     metaTitle: 'Hospital and Medical Transport Driver',
     metaDescription:
       'A calm, police-verified driver for hospital and clinic visits in Raipur, Bhilai, Durg and Bilaspur. Waiting time included, priority dispatch, 24/7.',
+    badge: '24/7 priority',
     includes: [
       'Priority dispatch for emergencies',
       'Waiting time included',
@@ -225,6 +234,7 @@ export const services: Service[] = [
     metaTitle: 'Night Driver Service, 8 PM to 6 AM',
     metaDescription:
       `Book a verified night driver from 8 PM to 6 AM in Raipur, Bhilai, Durg and Bilaspur — a safe ride home for women, families and late shifts. ${priceText.nightExtra} extra at night.`,
+    badge: 'Popular choice',
     includes: [
       `Normal price + ${priceText.nightExtra} between 8 PM and 6 AM`,
       'Breathalyser check before every shift',
@@ -242,6 +252,7 @@ export const services: Service[] = [
     metaTitle: 'Airport and Outstation Drivers on Hire',
     metaDescription:
       'Flight-tracked airport pickups and highway-experienced outstation drivers from Raipur, Bhilai, Durg and Bilaspur. You keep your car; we drive it.',
+    badge: 'Flight tracked',
     includes: [
       'Live flight tracking for pickups',
       'Meet-and-greet at arrivals',
@@ -259,6 +270,8 @@ export const services: Service[] = [
     metaTitle: 'Monthly Driver on Hire — Permanent Car Driver',
     metaDescription:
       `Monthly driver for your own car in Raipur, Bhilai, Durg and Bilaspur. Basic plan ${priceText.basic}, Premium ${priceText.premium} with free stand-in drivers. ${m.hoursPerDay} hours a day.`,
+    badge: 'Monthly plan',
+    extra: true,
     includes: [
       'A regular driver for your daily routine',
       `${m.hoursPerDay} hours a day, ${m.daysOffPerMonth} ${day(m.daysOffPerMonth)} off a month`,
@@ -291,6 +304,8 @@ export const services: Service[] = [
     metaTitle: 'Wedding Car with Driver & Event Drivers',
     metaDescription:
       'Verified drivers for your own cars, or a car with a driver, for weddings, the baraat, guest pickups and functions in Raipur, Bhilai, Durg and Bilaspur.',
+    badge: 'Book ahead',
+    extra: true,
     includes: [
       'Drivers for the baraat and family cars',
       'Any car with a driver: sedan, SUV or luxury',
@@ -337,6 +352,8 @@ export const services: Service[] = [
     metaTitle: 'One-Way Car Drop Driver, Outstation',
     metaDescription:
       'A verified driver takes your car one way to another city from Raipur, Bhilai, Durg or Bilaspur, then returns on their own. Ride along or send the car alone.',
+    badge: 'One way',
+    extra: true,
     includes: [
       'Your car driven to the city you need',
       'Ride along, or send the car on its own',
@@ -374,6 +391,7 @@ export type Plan = {
   id: string;
   /** The booking form's package for "Book this". */
   pkg: string;
+  eyebrow: string;
   name: string;
   blurb: string;
   /** As displayed — from site-settings.ts. */
@@ -382,66 +400,108 @@ export type Plan = {
   min: number;
   max: number;
   unit: string;
+  featured?: boolean;
+  features: string[];
 };
 
 export const plans: Plan[] = [
   {
     id: '1-hour',
     pkg: '1-hour-300',
-    name: '1 hour',
-    blurb: 'Short errands and pickups',
+    eyebrow: 'Starter',
+    name: '1 Hour',
+    blurb: 'Quick trips, short errands and pickups.',
     price: priceText.oneHour,
     min: settings.prices.oneHour,
     max: settings.prices.oneHour,
-    unit: '',
+    unit: 'per booking',
+    features: [
+      'Up to 1 hour of driving',
+      'Police-verified driver',
+      'We aim for 30-minute arrival',
+      'Your own vehicle',
+    ],
   },
   {
     id: '3-hours',
     pkg: '3-hours-600',
-    name: '3 hours',
-    blurb: 'Outings, shopping, a doctor’s visit',
+    eyebrow: 'Most popular',
+    name: '3 Hours',
+    blurb: 'Best value for daily use and outings.',
     price: priceText.threeHours,
     min: settings.prices.threeHours,
     max: settings.prices.threeHours,
-    unit: '',
-  },
-  {
-    id: 'full-day',
-    pkg: 'local-full-day',
-    name: '8 hours, local full day',
-    blurb: 'A full day in the city',
-    price: priceText.fullDay,
-    min: settings.prices.fullDay.from,
-    max: settings.prices.fullDay.to,
-    unit: '',
+    unit: 'per booking',
+    featured: true,
+    features: [
+      'Up to 3 hours of driving',
+      'Police-verified driver',
+      'We aim for 30-minute arrival',
+      'Your own vehicle',
+      'Priority driver assignment',
+    ],
   },
   {
     id: '12-hours',
     pkg: 'local-12-hours',
-    name: '12 hours',
-    blurb: 'A long day: office, meetings, family visits',
+    eyebrow: 'Long day',
+    name: '12 Hours',
+    blurb: 'A long day in the city: office, meetings, family visits.',
     price: priceText.twelveHours,
     min: settings.prices.twelveHours,
     max: settings.prices.twelveHours,
-    unit: '',
+    unit: 'per booking',
+    features: [
+      'Up to 12 hours in the city',
+      'Police-verified driver',
+      'We aim for 30-minute arrival',
+      'Your own vehicle',
+    ],
+  },
+  {
+    id: 'full-day',
+    pkg: 'local-full-day',
+    eyebrow: 'Full day',
+    name: 'Local Full Day',
+    blurb: 'All-day local errands and city trips.',
+    price: priceText.fullDay,
+    min: settings.prices.fullDay.from,
+    max: settings.prices.fullDay.to,
+    unit: 'per day',
+    features: [
+      '8 hours of dedicated driving',
+      'Senior verified driver',
+      'We aim for 30-minute arrival',
+      'Your own vehicle',
+      'Driver break coverage included',
+    ],
   },
   {
     id: 'outstation',
     pkg: 'outstation',
-    name: 'Outside the city',
-    blurb: `By distance. Up to ${priceText.outstationHours} of driving a day`,
+    eyebrow: 'Outstation',
+    name: 'Outstation Trip',
+    blurb: 'Long-distance round trips, by the day. One-way drops: by the km, plus his way home.',
     price: priceText.outstationSpan,
     min: Math.min(settings.prices.outstation.from, ...settings.prices.outstationNear.map((t) => t.from)),
     max: settings.prices.outstation.to,
-    unit: 'a day',
+    unit: 'per day',
+    features: [
+      `Up to ${priceText.outstationHours} of driving a day`,
+      `By distance: ${priceText.outstationByDistance}`,
+      'Highway-experienced driver',
+      'Night halts on request',
+      'Your own vehicle',
+      'Instant estimate when you book',
+    ],
   },
 ];
 
-/** The night charge first (shown under every price list), then the rarer ones. */
+/** Rates that do not fit the card grid. */
 export const extraRates = [
   {
     label: 'Night charge',
-    detail: 'Once, when any part of 1, 3, 8 or 12 hours is between 8 PM and 6 AM',
+    detail: 'Added once to 1, 3, 8 or 12 hours when any part of the booking is between 8 PM and 6 AM',
     price: `+ ${priceText.nightExtra}`,
   },
   {
@@ -460,8 +520,8 @@ export const extraRates = [
     price: priceText.outstationExtraHour,
   },
   {
-    label: 'One-way drop',
-    detail: `Up to ${priceText.sameDayKm}: one price. Farther: by the km, the nights on the road and his wait for the train. You book his ticket`,
+    label: 'One-way drop: the drive, nights on the road, his wait for the train',
+    detail: `Up to ${priceText.sameDayKm} (home the same day): one price, ${priceText.sameDayDrop}. Farther: ${priceText.oneWayFirst} for the first ${priceText.oneWayFirstKm}, then ${priceText.oneWayPerKm} a km (${priceText.oneWayPerKmFarther} after ${priceText.oneWayFartherKm}), ${priceText.oneWayNight} a night on the road; past ${priceText.oneWayWaitKm} his wait for the train after ${priceText.oneWayWaitFree} at ${priceText.oneWayWaitHour} an hour, at most ${priceText.oneWayWaitMax}. You book his ticket`,
     price: `from ${priceText.sameDayDrop.split('–')[0]}`,
   },
   {
@@ -504,21 +564,25 @@ export const bookingPackages = [
 
 export const pillars = [
   {
+    step: '01',
     icon: 'shield' as IconName,
     title: 'Police verified',
     body: 'Government ID and a criminal background check on every driver. Documents verified before onboarding, with no exceptions.',
   },
   {
+    step: '02',
     icon: 'noAlcohol' as IconName,
     title: 'Zero alcohol policy',
     body: 'A breathalyser test before every single shift. One violation means a permanent ban from the platform.',
   },
   {
+    step: '03',
     icon: 'certificate' as IconName,
     title: 'Professionally trained',
     body: 'Defensive driving, first aid and customer service certification are mandatory before a driver takes a booking.',
   },
   {
+    step: '04',
     icon: 'star' as IconName,
     title: '5+ years experience',
     body: 'A minimum of five years of professional driving, with local routes already mastered.',
@@ -530,6 +594,13 @@ export const pillars = [
    to sit in this array and were both invented; the audit script now fails the
    build on that shape of claim. The first two are what render beside the booking
    form (`stats.slice(0, 2)` in app/page.tsx), so immediacy leads. */
+export const stats = [
+  { value: '30 min', label: 'Arrival target' },
+  { value: '24/7', label: 'Always available' },
+  { value: '4 cities', label: 'Raipur, Bhilai, Durg & Bilaspur' },
+  { value: priceText.oneHour, label: 'Starting rate, one hour' },
+];
+
 /* ------------------------------------------------------------------ cities */
 
 export type City = {

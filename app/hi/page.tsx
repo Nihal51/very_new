@@ -79,7 +79,7 @@ export default function HindiHomePage() {
 
       <Section id="faq" eyebrow="सवाल-जवाब" title="अक्सर पूछे जाने वाले सवाल">
         <div className="max-w-3xl">
-          <Accordion items={faqsHi} name="hi-faq" />
+          <Accordion items={faqsHi} name="hi-faq" defaultOpenFirst />
         </div>
       </Section>
 

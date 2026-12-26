@@ -1,9 +1,9 @@
 import Link from 'next/link';
 
-import { ClosingCTA } from '@/components/sections/ClosingCTA';
+import { Card } from '@/components/ui/Card';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
-import { LinkList } from '@/components/ui/LinkList';
-import { ArrowRightIcon, CheckIcon, PhoneIcon, WhatsappIcon } from '@/components/icons';
+import { Container } from '@/components/ui/Section';
+import { ArrowRightIcon, CheckIcon, Icon, PhoneIcon, WhatsappIcon } from '@/components/icons';
 import { bookHref } from '@/lib/booking-text';
 import { cities, pillars, services } from '@/lib/content';
 import { cityHi, pillarsHi, pricesHi, serviceHi, waMessageHi } from '@/lib/content-hi';
@@ -69,22 +69,41 @@ export function HindiActions({ cityName, onDark = false }: { cityName?: string; 
   );
 }
 
-export const HindiServices = () => (
-  <LinkList
-    hrefLang="en-IN"
-    items={services.map((s) => ({ icon: s.icon, title: serviceHi(s.slug).title, body: serviceHi(s.slug).short, href: `/services/${s.slug}/` }))}
-  />
-);
+export function HindiServices() {
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map((s) => (
+        <li key={s.slug}>
+          <Card className="flex h-full flex-col">
+            <span className="bg-accent-subtle text-accent-text flex size-11 items-center justify-center rounded-xl">
+              <Icon name={s.icon} className="size-5.5" />
+            </span>
+            <h3 className="font-display mt-4 text-lg font-semibold">{serviceHi(s.slug).title}</h3>
+            <p className="text-fg-muted mt-2 text-[0.9375rem]">{serviceHi(s.slug).short}</p>
+            <Link
+              href={`/services/${s.slug}/`}
+              hrefLang="en-IN"
+              className="text-accent-text mt-auto inline-flex min-h-11 items-end gap-1.5 rounded-lg pt-4 text-sm font-semibold"
+            >
+              पूरी जानकारी (English)
+              <ArrowRightIcon className="size-4" />
+            </Link>
+          </Card>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function HindiPrices() {
   return (
-    <div className="divide-border max-w-3xl divide-y">
+    <div className="border-border bg-bg divide-border max-w-3xl divide-y rounded-2xl border">
       {pricesHi.map((row) => (
-        <div key={row.name} className="flex items-baseline justify-between gap-4 py-4">
-          <span className="text-lg font-semibold">{row.name}</span>
+        <div key={row.name} className="flex items-baseline justify-between gap-4 px-5 py-4">
+          <span className="text-[0.9375rem] font-semibold">{row.name}</span>
           <span className="text-right">
-            <span className="tabular text-lg font-bold whitespace-nowrap">{row.price}</span>
-            <span className="text-fg-muted block text-[0.9375rem]">{row.unit}</span>
+            <span className="tabular font-display text-lg font-bold">{row.price}</span>
+            <span className="text-fg-subtle block text-xs">{row.unit}</span>
           </span>
         </div>
       ))}
@@ -92,13 +111,46 @@ export function HindiPrices() {
   );
 }
 
-export const HindiPillars = () => <LinkList items={pillarsHi.map((p, i) => ({ ...p, icon: pillars[i]?.icon }))} />;
+export function HindiPillars() {
+  return (
+    <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {pillarsHi.map((p, i) => (
+        <li key={p.title}>
+          <Card className="h-full">
+            <span className="bg-accent-subtle text-accent-text flex size-11 items-center justify-center rounded-xl">
+              <Icon name={pillars[i]?.icon ?? 'shield'} className="size-5.5" />
+            </span>
+            <h3 className="font-display mt-4 text-lg font-semibold">{p.title}</h3>
+            <p className="text-fg-muted mt-2 text-[0.9375rem]">{p.body}</p>
+          </Card>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
-export const HindiCities = () => (
-  <LinkList
-    items={cities.map((c) => ({ icon: 'mapPin' as const, title: `${cityHi(c.slug).name} में ड्राइवर`, body: cityHi(c.slug).badge, href: `/hi/cities/${c.slug}/` }))}
-  />
-);
+export function HindiCities() {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {cities.map((c) => (
+        <li key={c.slug}>
+          <Link
+            href={`/hi/cities/${c.slug}/`}
+            className="border-border bg-bg hover:border-accent-border flex min-h-11 items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-colors"
+          >
+            <span>
+              <span className="font-display block text-lg font-semibold">
+                {cityHi(c.slug).name} में ड्राइवर
+              </span>
+              <span className="text-fg-subtle text-sm">{cityHi(c.slug).badge}</span>
+            </span>
+            <ArrowRightIcon className="text-accent-text size-5 shrink-0" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function HindiChecklist({ items }: { items: string[] }) {
   return (
@@ -113,6 +165,23 @@ export function HindiChecklist({ items }: { items: string[] }) {
   );
 }
 
-export const HindiClosing = ({ title, lede, cityName }: { title: string; lede: string; cityName?: string }) => (
-  <ClosingCTA title={title} lede={lede} call="अभी कॉल करें" whatsapp={waMessageHi(cityName)} />
-);
+export function HindiClosing({ title, lede, cityName }: { title: string; lede: string; cityName?: string }) {
+  return (
+    <section aria-labelledby="hi-closing-heading" className="bg-ink text-fg-inverse">
+      <Container className="py-16 sm:py-20 lg:py-24">
+        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+          <h2 id="hi-closing-heading" className="text-display-md">
+            {title}
+          </h2>
+          <p className="text-lede mt-4 text-white/70">{lede}</p>
+          <div className="mt-9">
+            <HindiActions cityName={cityName} onDark />
+          </div>
+          <p className="mt-6 text-sm text-white/50">
+            24 घंटे उपलब्ध · दूसरा नंबर <span className="tabular">{formatPhone(site.phoneAlt)}</span>
+          </p>
+        </div>
+      </Container>
+    </section>
+  );
+}

@@ -83,13 +83,21 @@ export function Testimonials() {
         Customers shared these with us in their own words; we have written them in simple English.
       </p>
 
-      <div className="mt-6 grid grid-cols-2 gap-2 sm:flex">
-        <ButtonAnchor href={googleReviewHref} target="_blank" rel="noopener noreferrer" variant="outline">
-          Review us on Google
-        </ButtonAnchor>
-        <ButtonAnchor href={googleProfileHref} target="_blank" rel="noopener noreferrer" variant="outline">
-          See us on Maps
-        </ButtonAnchor>
+      <div className="border-border bg-bg-subtle mt-8 flex flex-col gap-5 rounded-2xl border p-6 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+        <div className="max-w-xl">
+          <p className="font-display text-lg font-semibold">Booked a DriveBuddy driver?</p>
+          <p className="text-fg-muted mt-1 text-[0.9375rem]">
+            Share your experience on Google. It helps other families find a driver they can trust.
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+          <ButtonAnchor href={googleReviewHref} target="_blank" rel="noopener noreferrer">
+            Write a review on Google
+          </ButtonAnchor>
+          <ButtonAnchor href={googleProfileHref} target="_blank" rel="noopener noreferrer" variant="outline">
+            See us on Google Maps
+          </ButtonAnchor>
+        </div>
       </div>
     </div>
   );

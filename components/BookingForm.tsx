@@ -71,9 +71,9 @@ const FIELDS = {
 } as const satisfies Record<string, readonly (keyof Values)[]>;
 type Step = keyof typeof FIELDS;
 
-const TILES = ['1-hour-300', '3-hours-600', 'local-full-day', 'local-12-hours', 'outside', 'monthly'];
+const TILES = ['1-hour-300', '3-hours-600', 'local-full-day', 'local-12-hours', 'outside', 'oneway', 'monthly'];
 const isMonthly = (pkg: string) => pkg.startsWith('monthly-');
-const tileOf = (pkg: string) => (isTripPackage(pkg) ? 'outside' : isMonthly(pkg) ? 'monthly' : pkg);
+const tileOf = (pkg: string) => (pkg === 'outstation' ? 'outside' : pkg === 'one-way-drop' ? 'oneway' : isMonthly(pkg) ? 'monthly' : pkg);
 const stepsOf = (v: Values): Step[] => [
   'what',
   ...(isTripPackage(v.pkg) ? (['dest', 'days'] as const) : []),
@@ -692,7 +692,7 @@ export function BookingForm({
           title={t.tiles[x]![0]}
           value={t.tiles[x]![1]}
           on={tile === x}
-          onClick={() => answer(x === 'outside' ? { pkg: 'outstation', days: '' } : x === 'monthly' ? { pkg: 'monthly-basic', ask: '1' } : { pkg: x })}
+          onClick={() => answer(x === 'outside' ? { pkg: 'outstation', days: '' } : x === 'oneway' ? { pkg: 'one-way-drop', days: '' } : x === 'monthly' ? { pkg: 'monthly-basic', ask: '1' } : { pkg: x })}
         />
       )),
 

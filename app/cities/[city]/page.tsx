@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { BookingForm } from '@/components/BookingForm';
 import { JsonLd } from '@/components/JsonLd';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { PageHero } from '@/components/sections/PageHero';
 import { PricingCards } from '@/components/sections/PricingCards';
+import { ServicesGrid } from '@/components/sections/ServicesGrid';
 import { Accordion } from '@/components/ui/Accordion';
 import { Badge } from '@/components/ui/Badge';
-import { LocalBooking, PlaceLinks, ServiceLinks } from '@/components/sections/LocalBlocks';
+import { PlaceLinks, ServiceLinks } from '@/components/sections/LocalBlocks';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Section } from '@/components/ui/Section';
+import { Container, Section } from '@/components/ui/Section';
 import { BuildingIcon, ClockIcon, PhoneIcon, RouteIcon } from '@/components/icons';
 import { LanguageLink } from '@/components/hi/HindiBlocks';
 import { cities, faqs, getCity } from '@/lib/content';
@@ -96,8 +98,6 @@ export default async function CityPage({ params }: Props) {
         />
       </PageHero>
 
-      <LocalBooking where={city.name} city={city.name} />
-
       <Section
         id="coverage"
         eyebrow="Coverage"
@@ -153,6 +153,38 @@ export default async function CityPage({ params }: Props) {
         </div>
       </Section>
 
+      {/* Booking form on every city page — a local visitor should not need a second click. */}
+      <section
+        id="book"
+        aria-labelledby="city-book-heading"
+        className="border-border bg-bg-subtle scroll-mt-20 border-y py-16 sm:py-20"
+      >
+        <Container>
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-start lg:gap-14">
+            <div className="reveal lg:sticky lg:top-24">
+              <p className="text-eyebrow text-accent-text uppercase">Book now</p>
+              <h2 id="city-book-heading" className="text-display-md mt-3">
+                Get a driver in {city.name}
+              </h2>
+              <p className="text-lede text-fg-muted mt-4">
+                Choose the hours, the day and the place. We call you to confirm. For a hospital run,
+                call{' '}
+                <a href={telHref} className="text-accent-text tabular font-semibold underline underline-offset-4">
+                  {formatPhone(site.phone)}
+                </a>
+                .
+              </p>
+            </div>
+
+            <BookingForm
+              id="city-booking-form"
+              headingLevel="h3"
+              title={`Book a driver in ${city.name}`}
+              city={city.name}
+            />
+          </div>
+        </Container>
+      </section>
 
       <Section
         id="services"
@@ -160,6 +192,10 @@ export default async function CityPage({ params }: Props) {
         title={`Every service available in ${city.name}`}
         lede="The same verified drivers at the same rates as everywhere else we operate — by the hour, the day or the month."
       >
+        <ServicesGrid />
+        <h3 className="text-fg-subtle mt-10 mb-3 text-xs font-semibold tracking-wide uppercase">
+          Book by service in {city.name}
+        </h3>
         <ServiceLinks city={city} where={city.name} />
       </Section>
 
@@ -173,7 +209,7 @@ export default async function CityPage({ params }: Props) {
       </Section>
 
       <Section id="faq" eyebrow="Questions" title={`Booking a driver in ${city.name}`}>
-        <Accordion items={localFaqs} name="city-faq" />
+        <Accordion items={localFaqs} name="city-faq" defaultOpenFirst />
         <div className="mt-8">
           <ButtonLink href="/faq/" variant="outline">
             All questions answered

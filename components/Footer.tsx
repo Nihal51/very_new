@@ -31,17 +31,16 @@ const linkClass =
 export function Footer() {
   return (
     <footer className="bg-ink text-fg-inverse">
-      <div className="container-page py-10 lg:py-16">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-12">
+      <div className="container-page py-14 lg:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           {/* Brand + primary contact */}
-          <div className="col-span-2 lg:col-span-1">
+          <div>
             <Logo tone="dark" showTagline />
             <p className="mt-5 max-w-xs text-sm text-white/60">
               Police-verified, sober, professionally trained drivers for your own car —
               across {site.region}, 24 hours a day.
             </p>
-            {/* On phones Call and WhatsApp are in the bar at the bottom. */}
-            <div className="mt-6 hidden flex-wrap gap-2 lg:flex">
+            <div className="mt-6 flex flex-wrap gap-2">
               <a
                 href={telHref}
                 className="text-ink bg-accent hover:bg-accent-hover inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors duration-150"
@@ -85,9 +84,21 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+            <h2 id="footer-towns" className="text-eyebrow mt-8 text-white/45 uppercase">
+              Nearby towns
+            </h2>
+            <ul aria-labelledby="footer-towns" className="mt-4 flex flex-col gap-3">
+              {towns.map((t) => (
+                <li key={t.slug}>
+                  <Link href={placePath(t)} className={linkClass}>
+                    Drivers in {t.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
 
-          <div className="col-span-2 lg:col-span-1">
+          <div>
             <nav aria-labelledby="footer-company">
               <ColumnHeading>Company</ColumnHeading>
               <ul id="footer-company" className="mt-4 grid grid-cols-2 gap-3">
@@ -121,13 +132,6 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <nav aria-label="Nearby towns" className="container-page flex flex-wrap gap-x-4 gap-y-2 pt-6">
-          {towns.map((t) => (
-            <Link key={t.slug} href={placePath(t)} className={linkClass}>
-              Drivers in {t.name}
-            </Link>
-          ))}
-        </nav>
         <div className="container-page flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-white/45">
             © {site.foundingYear}–2026 {site.legalName}. Serving Raipur, Bhilai, Durg,

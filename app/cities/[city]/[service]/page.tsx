@@ -124,8 +124,6 @@ export default async function CityServicePage({ params }: Props) {
         )}
       </PageHero>
 
-      <LocalBooking where={city.name} city={city.name} pkg={servicePackage[service.slug]} />
-
       <Section id="included" eyebrow="Included" title={`What you get in ${city.name}`} lede={city.coverage}>
         <ul className="grid gap-3 sm:grid-cols-2">
           {service.includes.map((item) => (
@@ -172,6 +170,8 @@ export default async function CityServicePage({ params }: Props) {
         </Section>
       )}
 
+      <LocalBooking where={city.name} city={city.name} pkg={servicePackage[service.slug]} />
+
       <Section id="areas" eyebrow="Areas" title={`${service.title} anywhere in ${city.name}`}>
         <PlaceLinks places={areas} />
         <p className="text-fg-subtle mt-6 text-sm">
@@ -190,7 +190,7 @@ export default async function CityServicePage({ params }: Props) {
       </Section>
 
       <Section tone="subtle" id="faq" eyebrow="Questions" title={`${service.title} in ${city.name}: good to know`}>
-        <Accordion items={localFaqs} name="city-service-faq" />
+        <Accordion items={localFaqs} name="city-service-faq" defaultOpenFirst />
       </Section>
 
       <Section id="more" eyebrow="More in this city" title={`Other driver services in ${city.name}`}>

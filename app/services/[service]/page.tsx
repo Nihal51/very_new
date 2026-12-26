@@ -188,7 +188,7 @@ export default async function ServicePage({ params }: Props) {
 
       {serviceFaqs.length > 0 && (
         <Section tone="subtle" id="faq" eyebrow="Questions" title="Good to know">
-          <Accordion items={serviceFaqs} name="service-faq" />
+          <Accordion items={serviceFaqs} name="service-faq" defaultOpenFirst />
           <div className="mt-8">
             <ButtonLink href="/faq/" variant="outline">
               All questions answered

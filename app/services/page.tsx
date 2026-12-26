@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { JsonLd } from '@/components/JsonLd';
 import { ClosingCTA } from '@/components/sections/ClosingCTA';
 import { PageHero } from '@/components/sections/PageHero';
+import { Pillars } from '@/components/sections/Pillars';
 import { PricingCards } from '@/components/sections/PricingCards';
 import { ServicesGrid } from '@/components/sections/ServicesGrid';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
@@ -43,8 +44,17 @@ export default function ServicesPage() {
         }
       />
 
-      <Section id="all-services" title="Choose a service">
-        <ServicesGrid />
+      <Section id="all-services" title="What each service includes" headingLevel={2}>
+        <ServicesGrid detailed />
+      </Section>
+
+      <Section
+        id="more-services"
+        eyebrow="Quoted to your plan"
+        title="Monthly, wedding and one-way drivers"
+        lede="Longer or one-off jobs that the hourly rates do not fit. Tell us the plan and we quote one fixed price before anything starts."
+      >
+        <ServicesGrid detailed group="extra" />
         <p className="text-fg-muted mt-6 text-[0.9375rem]">
           Bought a new car but can’t drive yet?{' '}
           <Link href="/new-car-driver/" className="text-accent-text font-semibold underline underline-offset-2">
@@ -60,12 +70,21 @@ export default function ServicesPage() {
 
       <Section
         tone="subtle"
+        id="standard"
+        eyebrow="The same standard, every time"
+        title="Whichever service you book"
+        lede="The verification behind every booking does not change with the price."
+      >
+        <Pillars />
+      </Section>
+
+      <Section
         id="rates"
         eyebrow="Pricing"
         title="What these services cost"
         lede="Rates are fixed when you book. The driver only — you provide the vehicle and fuel."
       >
-        <PricingCards compact />
+        <PricingCards />
         <div className="mt-8">
           <ButtonLink href="/pricing/" variant="outline">
             Full price list and extras

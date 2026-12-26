@@ -100,9 +100,9 @@
   --animate-drawer-in: drawer-in 0.26s var(--ease-out-quart);
   --animate-backdrop-in: backdrop-in 0.26s ease-out;
 
-  /* The home page's car: drives in once, then stands. */
-  --animate-drive-in: drive-in 1.4s var(--ease-out-quart) both;
-  --animate-wheel: wheel 1.4s var(--ease-out-quart) both;
+  /* The desktop "How it works" card: the route draws itself once, then rests. */
+  --animate-route-draw: route-draw 3.5s var(--ease-out-quart) both;
+  --animate-route-dot: route-dot 3.5s var(--ease-out-quart) both;
 
   /* The booking form. Each one shows what a tap changed; none delays the tap or moves the button. */
   --animate-tick: tick 0.18s var(--ease-out-quart);
@@ -113,16 +113,31 @@
   --animate-draw: draw 0.4s 0.1s ease-out both;
 }
 
-@keyframes drive-in {
-  from {
-    transform: translateX(-110%);
+@keyframes route-draw {
+  0% {
+    stroke-dashoffset: 320;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: 0;
   }
 }
-@keyframes wheel {
-  from {
-    transform: rotate(-900deg);
+
+@keyframes route-dot {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    offset-distance: 100%;
+    opacity: 1;
   }
 }
+
 @keyframes tick {
   from {
     transform: scale(0.6);

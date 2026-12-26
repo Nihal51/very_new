@@ -1,18 +1,23 @@
 import { BookingForm } from '@/components/BookingForm';
 import { Card } from '@/components/ui/Card';
-import { NoAlcoholIcon, ShieldIcon, WalletIcon } from '@/components/icons';
+import { Badge } from '@/components/ui/Badge';
+import { ButtonAnchor } from '@/components/ui/Button';
+import { ClockIcon, MailIcon, NoAlcoholIcon, PhoneIcon, ShieldIcon, WalletIcon, WhatsappIcon } from '@/components/icons';
 import { bookingText } from '@/lib/booking-text';
+import { formatPhone, mailHref, site, telHref, telHrefAlt, waHref } from '@/lib/site';
 import type { Lang } from '@/lib/when';
 
 const words = {
   en: {
     title: 'What happens next',
     steps: [
-      ['You send the request', 'It is saved with us at once. No account and no payment.'],
-      ['We call you', 'We confirm the time and the price, and tell you your driver’s name.'],
-      ['Your driver comes', 'He drives your car. You pay after the trip: cash, UPI or bank transfer.'],
+      ['You send the request', 'The hours, the day, the place and your number. It is saved with us at once; no account and no payment.'],
+      ['We call you back', 'Usually within a few minutes, to confirm the driver, the arrival time and the rate.'],
+      ['Your driver arrives', 'In the city, within about 30 minutes of confirmation. We tell you his name before he sets off.'],
+      ['You pay after the trip', 'Cash, UPI or bank transfer at the agreed rate. Nothing up front, ever.'],
     ],
-    trust: ['Police-verified drivers only', 'Breath test before every shift', 'No payment before the trip'],
+    trust: ['Police-verified drivers only', 'Breathalyser before every shift', 'No payment before the trip', '30-minute arrival, 24 hours a day'],
+    urgent: ['Need a driver right now?', 'Call us — it is faster', 'For a hospital run or anything urgent, the phone beats the form. Both lines are staffed around the clock.', 'Email us'],
   },
   hi: {
     title: 'आगे क्या होगा',
@@ -21,10 +26,11 @@ const words = {
       ['हम आपको कॉल करते हैं', 'समय और कीमत पक्की करते हैं, और ड्राइवर का नाम बताते हैं।'],
       ['ड्राइवर आता है', 'वह आपकी कार चलाता है। पेमेंट ट्रिप के बाद: कैश, UPI या बैंक ट्रांसफ़र।'],
     ],
-    trust: ['सिर्फ़ पुलिस वेरिफ़ाइड ड्राइवर', 'हर शिफ़्ट से पहले ब्रेथ टेस्ट', 'ट्रिप से पहले कोई पेमेंट नहीं'],
+    trust: ['सिर्फ़ पुलिस वेरिफ़ाइड ड्राइवर', 'हर शिफ़्ट से पहले ब्रेथ टेस्ट', 'ट्रिप से पहले कोई पेमेंट नहीं', 'शहर में लगभग 30 मिनट में, 24 घंटे'],
+    urgent: ['अभी ड्राइवर चाहिए?', 'कॉल करें — यह ज़्यादा तेज़ है', 'अस्पताल जाना हो या कुछ ज़रूरी हो, तो फ़ॉर्म से तेज़ फ़ोन है। दोनों नंबर 24 घंटे चालू हैं।', 'ईमेल करें'],
   },
 };
-const icons = [ShieldIcon, NoAlcoholIcon, WalletIcon];
+const icons = [ShieldIcon, NoAlcoholIcon, WalletIcon, ClockIcon];
 
 /** /book/ and /hi/book/: on a phone the form is the whole first screen; what happens next is below it (beside it on a computer). */
 export function BookingPage({ lang = 'en' }: { lang?: Lang }) {
@@ -38,7 +44,7 @@ export function BookingPage({ lang = 'en' }: { lang?: Lang }) {
   );
 }
 
-/** Beside the form: the three steps after the button, and the three checks people ask about. */
+/** Under the form (beside it on a computer): the steps after the button, the checks people ask about, and the phone for anything urgent. */
 function Steps({ lang }: { lang: Lang }) {
   const t = words[lang];
   return (
@@ -73,6 +79,29 @@ function Steps({ lang }: { lang: Lang }) {
           );
         })}
       </ul>
+      <Card tone="subtle">
+        <Badge tone="accent">{t.urgent[0]}</Badge>
+        <h2 className="font-display mt-4 text-lg font-semibold">{t.urgent[1]}</h2>
+        <p className="text-fg-muted mt-2 text-sm">{t.urgent[2]}</p>
+        <div className="mt-5 flex flex-col gap-2">
+          <ButtonAnchor href={telHref} fullWidth>
+            <PhoneIcon className="size-4" />
+            <span className="tabular">{formatPhone(site.phone)}</span>
+          </ButtonAnchor>
+          <ButtonAnchor href={telHrefAlt} variant="outline" fullWidth>
+            <PhoneIcon className="size-4" />
+            <span className="tabular">{formatPhone(site.phoneAlt)}</span>
+          </ButtonAnchor>
+          <ButtonAnchor href={waHref(`Hi ${site.name}, I need a driver.`)} target="_blank" rel="noopener noreferrer" variant="outline" fullWidth>
+            <WhatsappIcon className="size-4" />
+            WhatsApp
+          </ButtonAnchor>
+          <ButtonAnchor href={mailHref} variant="ghost" fullWidth>
+            <MailIcon className="size-4" />
+            {t.urgent[3]}
+          </ButtonAnchor>
+        </div>
+      </Card>
     </div>
   );
 }
