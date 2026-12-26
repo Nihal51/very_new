@@ -15,7 +15,7 @@ import { ELSEWHERE, PLACE, tripFor } from '@/lib/trip';
 
 /**
  * "What will my drop cost?" on the One-Way Drop page: pickup city, destination,
- * start date and time, and days → the same estimate the booking form shows
+ * start date and time → the same estimate the booking form shows
  * (with the real trains home for that date), and a button that opens the
  * booking form with them already filled in.
  */
@@ -24,25 +24,23 @@ export function OneWayPriceChecker({ className }: { className?: string }) {
   const [city, setCity] = useState('Raipur');
   const [to, setTo] = useState<PlaceValue>({ dest: 'nagpur', place: null, other: '' });
   const dest = to.dest;
-  const [days, setDays] = useState('');
   const [when, setWhen] = useState('');
   const [nonstop, setNonstop] = useState(false);
 
   const base = useMemo(
-    () => tripFor('one-way-drop', city, dest, Number(days) || 0, when, nonstop, to.place ?? undefined),
-    [city, dest, days, when, nonstop, to.place],
+    () => tripFor('one-way-drop', city, dest, 0, when, nonstop, to.place ?? undefined),
+    [city, dest, when, nonstop, to.place],
   );
   const rail = useReturnTrains(base, city);
   const trip = rail.view ?? base;
   const query = new URLSearchParams({ pkg: 'one-way-drop', city, to: dest });
   if (dest === PLACE && to.place) query.set('place', placeLabel(to.place));
-  if (days && Number(days) > trip.minDays) query.set('days', String(Number(days)));
   if (nonstop) query.set('nonstop', '1');
   if (when) query.set('when', when);
 
   return (
     <Card className={className}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="From" name="ow-city">
           {(p) => (
             <Select {...p} value={city} onChange={(e) => setCity(e.target.value)}>
@@ -60,26 +58,6 @@ export function OneWayPriceChecker({ className }: { className?: string }) {
         <Field label="Driver leaves on" name="ow-when" hint="The date and time decide which train he catches home.">
           {(p) => (
             <Input {...p} type="datetime-local" step={900} value={when} onChange={(e) => setWhen(e.target.value)} />
-          )}
-        </Field>
-        <Field
-          label="Days"
-          name="ow-days"
-          optionalLabel
-          hint={trip.km ? `At least ${trip.minDays} for this distance.` : 'How many days you need the driver.'}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              type="number"
-              inputMode="numeric"
-              min={trip.minDays}
-              max={60}
-              step={1}
-              placeholder={String(trip.minDays)}
-              value={days}
-              onChange={(e) => setDays(e.target.value)}
-            />
           )}
         </Field>
       </div>

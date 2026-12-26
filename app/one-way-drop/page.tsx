@@ -80,7 +80,7 @@ const options = [
   {
     title: 'You and your car',
     body: 'Moving to a new city, a wedding or a hospital far from home, a long family trip you would rather not drive. The driver takes you and your car to the address, then comes home on his own.',
-    points: ['Sit back for the whole journey', 'Overnight halts on long routes', 'Stops on the way, if you book the days'],
+    points: ['Sit back for the whole journey', 'Overnight halts on long routes', 'Short stops on the way'],
   },
   {
     title: 'Just the car',
@@ -139,7 +139,7 @@ const faqs = [
   },
   {
     q: 'How many days will my drop take?',
-    a: `About ${settings.outstation.kmPerDay} km — ${priceText.outstationHours} — of driving a day, resting at night. From Raipur, Nagpur, Jabalpur or Visakhapatnam is one day; Hyderabad, Kolkata, Mumbai or Delhi two; Bengaluru or Chennai three. Want it sooner? Ask for day and night driving (the same price). Want to stop on the way? Book extra days; each is charged in full.`,
+    a: `About ${settings.outstation.kmPerDay} km — ${priceText.outstationHours} — of driving a day, resting at night. From Raipur, Nagpur, Jabalpur or Visakhapatnam is one day; Hyderabad, Kolkata, Mumbai or Delhi two; Bengaluru or Chennai three. Want it sooner? Ask for day and night driving (the same price). Want the driver to stay with you? Book an outstation trip, priced by the day.`,
   },
   {
     q: 'What else do I pay for?',

@@ -324,8 +324,8 @@ export function BookingForm({
     };
   }, []);
 
-  /* Links open the form with the choice made: /book/?pkg=one-way-drop&city=Raipur&to=nagpur&days=2&nonstop=1&when=2026-12-31T07:00
-     (a place from the list of all India: to=place&place=Prayagraj, Uttar Pradesh), &plan=ask, &note=… for the notes. Unknown values are ignored.
+  /* Links open the form with the choice made: /book/?pkg=one-way-drop&city=Raipur&to=nagpur&nonstop=1&when=2026-12-31T07:00
+     (a place from the list of all India: to=place&place=Prayagraj, Uttar Pradesh), &plan=ask, &note=… for the notes. &days= is for outstation only. Unknown values are ignored.
      Before the first paint, so a tap on the home page never shows its question again. */
   useLayoutEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -338,7 +338,7 @@ export function BookingForm({
       ...(known(get('pkg')) && { pkg: get('pkg') }),
       ...(linkCity && { city: get('city') }),
       ...((get('to') === ELSEWHERE || findDestination(get('to'))) && { dest: get('to') }),
-      ...(/^[1-9]\d?$/.test(get('days')) && { days: get('days') }),
+      ...(get('pkg') === 'outstation' && /^[1-9]\d?$/.test(get('days')) && { days: get('days') }),
       ...(get('nonstop') === '1' && { nonstop: '1' }),
       ...(get('plan') === 'ask' && { ask: '1' }),
       ...(get('when') === 'now' && { day: 'now' }),
