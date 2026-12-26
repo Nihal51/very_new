@@ -8,7 +8,6 @@
 export type Lang = 'en' | 'hi';
 
 const IST_MS = 330 * 60_000;
-const two = (n: number) => String(n).padStart(2, '0');
 
 /** Now (or any instant) as India time text: "2026-12-26T09:05". */
 export const istStamp = (ms: number) => new Date(ms + IST_MS).toISOString().slice(0, 16);
@@ -16,25 +15,19 @@ export const istStamp = (ms: number) => new Date(ms + IST_MS).toISOString().slic
 /** The date in India, `plus` days from `ms`: "2026-12-27". */
 export const istDay = (ms: number, plus = 0) => istStamp(ms + plus * 86_400_000).slice(0, 10);
 
-/** The parts of a day as people say them: 1 AM "on Saturday night" is Sunday's date, so it comes last, with the next day. */
-const DAY_PARTS = [
-  ['morning', 4, 12],
-  ['afternoon', 12, 16],
-  ['evening', 16, 20],
-  ['night', 20, 24],
-  ['midnight', 24, 28],
-] as const;
-
-/** The half hours of `day` still to come, part by part, each part with its real date. */
-export function openTimes(day: string, nowMs: number) {
+/**
+ * The stamp of a time picked for `day`. Midnight to 4 AM is that night, as
+ * people say it: 1 AM for 31 December is 1 January. Only "today", asked before
+ * 4 AM, means this same night. The form reads the date back.
+ */
+export function stampOf(day: string, time: string, nowMs: number): string {
   const now = istStamp(nowMs);
-  const nextDay = istDay(Date.parse(`${day}T00:00:00+05:30`), 1);
-  return DAY_PARTS.map(([id, from, to]) => {
-    const date = from < 24 ? day : nextDay;
-    const times = Array.from({ length: (to - from) * 2 }, (_, i) => `${two(Math.floor(from + i / 2) % 24)}:${i % 2 ? '30' : '00'}`);
-    return { id, day: date, times: times.filter((t) => `${date}T${t}` > now) };
-  }).filter((g) => g.times.length > 0);
+  const thisNight = day === now.slice(0, 10) && now.slice(11) < '04:00';
+  return `${time < '04:00' && !thisNight ? istDay(Date.parse(`${day}T00:00:00+05:30`), 1) : day}T${time}`;
 }
+
+/** Where the clock starts: 9 AM, or for today the next full hour that leaves time to come. */
+export const firstTime = (day: string, nowMs: number) => (day === istDay(nowMs) ? `${istStamp(nowMs + 90 * 60_000).slice(11, 13)}:00` : '09:00');
 
 const DAYS = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],

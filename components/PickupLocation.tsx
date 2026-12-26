@@ -137,7 +137,8 @@ function PinMap({ city, value, onChange, hint }: { city: string; value: PickupGe
   useEffect(() => {
     if (!map.current || !marker.current || !value) return;
     marker.current.setLatLng([value.lat, value.lng]);
-    map.current.setView([value.lat, value.lng], Math.max(map.current.getZoom(), 17));
+    // Without the animation: he may go on to the next question at once, and the map is gone.
+    map.current.setView([value.lat, value.lng], Math.max(map.current.getZoom(), 17), { animate: false });
   }, [value]);
 
   return (

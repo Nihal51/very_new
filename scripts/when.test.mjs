@@ -2,10 +2,9 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dayWords, istDay, istStamp, openTimes, shortDay, timeWords } from '../lib/when.ts';
+import { dayWords, firstTime, istDay, istStamp, shortDay, stampOf, timeWords } from '../lib/when.ts';
 
 const at = (ist) => Date.parse(`${ist}:00+05:30`);
-const all = (day, now) => openTimes(day, now).flatMap((g) => g.times.map((x) => `${g.day}T${x}`));
 
 test('today and tomorrow are India days, whatever the clock of the phone', () => {
   const late = at('2026-12-26T00:10'); // 25 December, 6:40 pm in London
@@ -15,16 +14,17 @@ test('today and tomorrow are India days, whatever the clock of the phone', () =>
   assert.equal(istDay(at('2026-12-31T23:59'), 1), '2027-01-01');
 });
 
-test('today offers only the times still to come; after midnight is the next date', () => {
-  const now = at('2026-12-26T16:00');
-  const today = all('2026-12-26', now);
-  assert.equal(today[0], '2026-12-26T16:30');
-  assert.equal(today.at(-1), '2026-12-27T03:30');
-  assert.equal(all('2026-12-27', now).length, 48);
-  assert.equal(all('2026-12-27', now)[0], '2026-12-27T04:00', 'early morning first');
-  assert.equal(all('2026-12-31', now).at(-8), '2027-01-01T00:00', 'New Year’s Eve, after midnight: 1 January');
-  assert.deepEqual(all('2026-12-26', at('2026-12-26T23:40'))[0], '2026-12-27T00:00');
-  assert.deepEqual(openTimes('2026-12-26', now).map((g) => g.id), ['evening', 'night', 'midnight']);
+test('a time picked for a day; after midnight is that night, so the next date', () => {
+  const now = at('2026-12-26T16:20');
+  assert.equal(stampOf('2026-12-27', '17:30', now), '2026-12-27T17:30');
+  assert.equal(stampOf('2026-12-27', '04:00', now), '2026-12-27T04:00', 'an early start is that morning');
+  assert.equal(stampOf('2026-12-31', '01:00', now), '2027-01-01T01:00', 'New Year’s Eve, 1 AM');
+  assert.equal(stampOf('2026-12-26', '00:30', now), '2026-12-27T00:30', 'tonight');
+  assert.equal(stampOf('2026-12-26', '02:00', at('2026-12-26T01:10')), '2026-12-26T02:00', 'in an hour');
+  assert.equal(stampOf('2026-12-26', '01:00', at('2026-12-26T01:10')), '2026-12-26T01:00', 'has passed: refused, not moved to tomorrow');
+  assert.equal(firstTime('2026-12-27', now), '09:00');
+  assert.equal(firstTime('2026-12-26', now), '17:00');
+  assert.equal(firstTime('2026-12-26', at('2026-12-26T23:10')), '00:00');
 });
 
 test('the day and time are read back in words, with the date', () => {

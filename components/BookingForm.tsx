@@ -8,6 +8,7 @@ import { Row, rowStyles } from '@/components/ui/Row';
 import { ArrowLeftIcon, ChevronDownIcon, PhoneIcon, WhatsappIcon } from '@/components/icons';
 import { PickupLocation } from '@/components/PickupLocation';
 import { PlacePicker, findPlaceByLabel } from '@/components/PlacePicker';
+import { TimeWheel } from '@/components/TimeWheel';
 import { TripEstimate } from '@/components/TripEstimate';
 import { useReturnTrains } from '@/components/useReturnTrains';
 import { currentUser, loadProfile, mightBeSignedIn } from '@/lib/auth';
@@ -26,7 +27,7 @@ import { rupeeRange, rupees, settings } from '@/lib/settings';
 import { formatPhone, site, telHref, waHref } from '@/lib/site';
 import { ELSEWHERE, PLACE, tripFor, tripRecord, tripSummary, whenText, type TripView } from '@/lib/trip';
 import { firstErrorField, isClean, normalisePhone } from '@/lib/validate';
-import { dayWords, istDay, istStamp, openTimes, shortDay, timeWords, type Lang } from '@/lib/when';
+import { dayWords, firstTime, istDay, istStamp, shortDay, stampOf, timeWords, type Lang } from '@/lib/when';
 
 type Values = {
   /** The package as saved (firestore.rules), '' until one is tapped. */
@@ -84,9 +85,6 @@ const stepsOf = (v: Values): Step[] => [
 /** Night is a time, not a package: links to it (older ones) start at the hours. */
 const known = (pkg: string) => (pkg !== 'night-driver' && bookingPackages.some((p) => p.value === pkg) ? pkg : '');
 
-/** "16:30" → "4:30", next to the part of the day. */
-const clock = (time: string) => `${Number(time.slice(0, 2)) % 12 || 12}${time.slice(2).replace(':00', '')}`;
-
 /** Saving longer than this: say so, and offer WhatsApp and a call (the save goes on). */
 const SLOW_MS = 12_000;
 
@@ -103,13 +101,13 @@ function whenOf(v: Values, now: number): string {
   const date = dateOf(v, now);
   if (!date) return '';
   if (isMonthly(v.pkg)) return `${date}T09:00`;
-  return v.time ? `${date}T${v.time}` : '';
+  return v.time ? stampOf(date, v.time, now) : '';
 }
 
 /** "Tomorrow, Sunday 27 December, 9:00 AM" — read back to the customer; `short`: "Sun 27 Dec, 9:00 AM". */
 function whenWords(v: Values, t: Text, lang: Lang, now: number, short = false): string {
   if (v.day === 'now') return t.whenChoices.now!;
-  const date = dateOf(v, now);
+  const date = whenOf(v, now).slice(0, 10) || dateOf(v, now);
   if (!date) return '';
   const day = short ? shortDay(date, lang) : dayWords(date, lang, now);
   return v.time && !isMonthly(v.pkg) ? `${day}, ${timeWords(v.time, lang)}` : day;
@@ -284,8 +282,8 @@ export function BookingForm({
   const [now, setNow] = useState(0);
   /** "Another date" was tapped: its calendar shows. */
   const [typing, setTyping] = useState(false);
-  /** The part of the day whose times are open. */
-  const [part, setPart] = useState('');
+  /** The time on the clock while it is being turned; "Next" makes it the answer. */
+  const [turned, setTurned] = useState('');
   /** After "Next" with something missing; the number already when he leaves it half done. */
   const [tried, setTried] = useState(false);
   const [phoneLeft, setPhoneLeft] = useState(false);
@@ -344,7 +342,12 @@ export function BookingForm({
       ...(get('nonstop') === '1' && { nonstop: '1' }),
       ...(get('plan') === 'ask' && { ask: '1' }),
       ...(get('when') === 'now' && { day: 'now' }),
-      ...(when && when[0] >= istStamp(Date.now()) && { day: 'date', date: when[1], time: when[2] }),
+      ...(when && when[0] >= istStamp(Date.now()) && {
+          day: 'date',
+          // 1 AM belongs to the evening before (stampOf).
+          date: when[2]! < '04:00' ? istDay(Date.parse(`${when[1]}T00:00:00+05:30`), -1) : when[1],
+          time: when[2],
+        }),
       ...(note && { notes: note }),
     };
     setNow(Date.now());
@@ -390,7 +393,7 @@ export function BookingForm({
       moved.current = true;
       setTried(false);
       setTyping(false);
-      setPart('');
+      setTurned('');
       setStatus((x) => (x === 'success' ? 'idle' : x));
       setAt(e.state.dbStep);
     };
@@ -420,6 +423,8 @@ export function BookingForm({
   }, [status, slow]);
 
   const when = whenOf(values, now);
+  const clock = turned || values.time || firstTime(dateOf(values, now), now);
+  const clockStamp = step === 'time' ? stampOf(dateOf(values, now), clock, now) : '';
   const tile = tileOf(values.pkg);
   const baseTrip = useMemo(
     () =>
@@ -434,7 +439,7 @@ export function BookingForm({
   const tripRec = trip && values.dest ? tripRecord(trip, values.destOther) : null;
   const tripPrice = (r: { estFrom: number; estTo: number } | null) => (r && r.estFrom > 0 ? t.about(rupeeRange(r.estFrom, r.estTo)) : '');
   /** The same price the office and the robot work out, with the night charge once the time is known. */
-  const est = estimateOf({ package: values.pkg, preferredTime: values.day === 'now' ? istStamp(now) : when }, settings.prices);
+  const est = estimateOf({ package: values.pkg, preferredTime: clockStamp || (values.day === 'now' ? istStamp(now) : when) }, settings.prices);
 
   /** What it costs, as shown on the screen and in the confirmation; '' = told on the call. */
   const price = trip
@@ -461,7 +466,7 @@ export function BookingForm({
     moved.current = true;
     setTried(false);
     setTyping(false);
-    setPart('');
+    setTurned('');
     setNow(Date.now());
     setAt(to);
   };
@@ -781,36 +786,22 @@ export function BookingForm({
 
     time: () => (
       <>
-        {openTimes(dateOf(values, now), now).map((g, _, all) =>
-          part === g.id || all.length === 1 ? (
-            <div key={g.id} role="group" aria-label={t.timeGroups[g.id]} className="py-2">
-              <p className="mb-2 text-lg font-semibold">{t.timeGroups[g.id]}</p>
-              <div className="grid grid-cols-4 gap-2">
-                {g.times.map((time) => (
-                  <button
-                    key={time}
-                    type="button"
-                    aria-label={timeWords(time, lang)}
-                    aria-pressed={when === `${g.day}T${time}`}
-                    className={cn(rowStyles(when === `${g.day}T${time}`), 'min-h-12! justify-center px-0! text-base!')}
-                    onClick={() => answer({ ...(g.day !== dateOf(values, now) && { day: 'date', date: g.day }), time })}
-                  >
-                    {lang === 'en' ? timeWords(time, lang) : clock(time)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <Row
-              key={g.id}
-              title={t.timeGroups[g.id]}
-              sub={g.id === 'midnight' ? shortDay(g.day, lang) : undefined}
-              value={`${clock(g.times[0]!)} – ${clock(g.times.at(-1)!)}`}
-              onClick={() => setPart(g.id)}
-            />
-          ),
-        )}
-        {!trip && est.amount > 0 && <p className="text-fg-muted mt-2">{t.nightNote}</p>}
+        <TimeWheel
+          value={clock}
+          label={t.time}
+          onChange={(x) => {
+            setTurned(x);
+            setTried(false);
+          }}
+        />
+        <p className="mt-3 text-center text-lg font-semibold" aria-live="polite">
+          {dayWords(clockStamp.slice(0, 10), lang, now)}, {timeWords(clock, lang)}
+        </p>
+        {errors.time && <Problem>{errors.time}</Problem>}
+        <Button size="lg" fullWidth className="mt-3 h-14! text-lg!" onClick={() => answer({ time: clock })}>
+          {t.next}
+        </Button>
+        {!trip && est.amount > 0 && <p className="text-fg-muted text-center">{t.nightNote}</p>}
       </>
     ),
 
