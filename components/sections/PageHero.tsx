@@ -101,7 +101,8 @@ export function PageHero({
           {book && <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">{book}</div>}
           <div>
             {lede && <p className="text-lede text-fg-muted measure mt-4">{lede}</p>}
-            {actions && <div className="mt-7 flex flex-wrap gap-3">{actions}</div>}
+            {/* On a phone HeroBook has these buttons, right under the title. */}
+            {actions && <div className={cn('mt-7 flex flex-wrap gap-3', !!book && 'max-lg:hidden')}>{actions}</div>}
             {children}
           </div>
         </div>

@@ -97,7 +97,7 @@ export default async function CityPage({ params }: Props) {
               <PhoneIcon className="size-5" />
               <span className="tabular">{formatPhone(site.phone)}</span>
             </ButtonAnchor>
-            <ButtonLink href="#book" variant="outline" size="lg" className="max-lg:hidden!">
+            <ButtonLink href="#book" variant="outline" size="lg">
               Book a driver in {city.name}
             </ButtonLink>
           </>

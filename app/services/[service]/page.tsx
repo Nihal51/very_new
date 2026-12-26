@@ -92,7 +92,7 @@ export default async function ServicePage({ params }: Props) {
                 Compare plans
               </ButtonLink>
             ) : (
-              <ButtonLink href={bookHref({ pkg: servicePackage[service.slug] })} variant="outline" size="lg" className="max-lg:hidden!">
+              <ButtonLink href={bookHref({ pkg: servicePackage[service.slug] })} variant="outline" size="lg">
                 {quote ? 'Ask for a quote' : 'Book this service'}
               </ButtonLink>
             )}

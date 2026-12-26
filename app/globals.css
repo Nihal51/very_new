@@ -111,6 +111,55 @@
   --animate-panel: panel 0.2s var(--ease-out-quart), hold 0.35s;
   --animate-fade: fade 0.15s ease-out;
   --animate-draw: draw 0.4s 0.1s ease-out both;
+
+  /* The phone's first screen: the car drives up, stops and blinks its lights — once, under 5 seconds. */
+  --animate-car-in: car-in 1.8s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  --animate-car-wheel: car-wheel 3.6s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+  --animate-car-road: car-road 3.6s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+  --animate-car-bob: car-bob 0.3s ease-in-out 12 alternate;
+  --animate-car-wind: car-wind 3.2s ease-in both;
+  --animate-car-lights: car-lights 0.9s 3.7s steps(1) both;
+}
+
+@keyframes car-in {
+  from {
+    transform: translateX(-370px);
+  }
+}
+@keyframes car-wheel {
+  to {
+    transform: rotate(1800deg);
+  }
+}
+@keyframes car-road {
+  to {
+    stroke-dashoffset: 960;
+  }
+}
+@keyframes car-bob {
+  to {
+    transform: translateY(-1.4px);
+  }
+}
+@keyframes car-wind {
+  0%,
+  60% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes car-lights {
+  0%,
+  50%,
+  100% {
+    opacity: 1;
+  }
+  25%,
+  75% {
+    opacity: 0.2;
+  }
 }
 
 @keyframes route-draw {
