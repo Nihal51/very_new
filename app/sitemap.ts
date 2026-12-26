@@ -16,7 +16,7 @@ type Entry = MetadataRoute.Sitemap[number];
 /* The day these pages' words last changed: move it when you change them. Not the
    build time — Google ignores dates that move on every deploy. */
 const LAST_MODIFIED = new Date('2026-12-27');
-const LEGAL: Record<string, Date> = { '/privacy/': new Date('2026-11-01'), '/terms/': new Date('2026-08-22') };
+const LEGAL: Record<string, Date> = { '/privacy/': new Date('2026-11-01'), '/terms/': new Date('2026-12-27') };
 
 const CORE: ReadonlyArray<Pick<Entry, 'url' | 'changeFrequency' | 'priority'>> = [
   { url: '/', changeFrequency: 'weekly', priority: 1 },

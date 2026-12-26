@@ -53,7 +53,7 @@ export default function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="Simple, honest pricing"
-        lede="Every rate below is the driver's charge, agreed at the time of booking — no per-kilometre surprises and no hidden fees. If the trip runs longer, extra hours are charged by the hour."
+        lede={`Every rate below is the driver's charge, agreed at the time of booking — no per-kilometre surprises and no hidden fees. If a job in the city runs longer, each extra hour is ${priceText.localExtraHour}.`}
         trail={trail}
       />
 

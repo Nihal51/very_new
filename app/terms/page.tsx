@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Container } from '@/components/ui/Section';
 import { breadcrumbSchema } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
+import { priceText } from '@/lib/settings';
 import { formatPhone, mailHref, site } from '@/lib/site';
 
 const trail = [{ name: 'Terms', path: '/terms/' }];
@@ -36,7 +37,7 @@ export default function TermsPage() {
           </Alert>
 
           <div className="prose-legal mt-10">
-            <p className="text-fg-subtle text-sm">Last updated: 22 August 2026</p>
+            <p className="text-fg-subtle text-sm">Last updated: 27 December 2026</p>
 
             <h2 id="what-we-provide">1. What we provide</h2>
             <p>
@@ -61,8 +62,8 @@ export default function TermsPage() {
                 costs on outstation trips are yours.
               </li>
               <li>
-                Extensions beyond the booked hours are charged at the same hourly rate, agreed at the
-                time you extend.
+                In the city, each hour beyond the booked hours is {priceText.localExtraHour}; the first 15
+                minutes are free. On other trips the extra time is agreed when you extend.
               </li>
               <li>Payment is due after the trip, by cash, UPI or bank transfer.</li>
               <li>We do not apply surge pricing. The rate agreed is the rate charged.</li>

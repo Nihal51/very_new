@@ -521,6 +521,11 @@ export const extraRates = [
     price: `from ${priceText.basicFrom}`,
   },
   {
+    label: 'Extra hour in the city',
+    detail: 'When a job runs longer than the hours you booked; the first 15 minutes are free',
+    price: priceText.localExtraHour,
+  },
+  {
     label: 'Outstation extra hour',
     detail: `Round trips: each hour beyond ${priceText.outstationHours} of driving in a day`,
     price: priceText.outstationExtraHour,
@@ -841,7 +846,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'What if I need to extend my booking?',
-    a: 'Just tell the driver, or call us. Extensions are charged per hour at the same rate, and the driver stays until the job is finished. There is no penalty for extending.',
+    a: `Just tell the driver, or call us. In the city, each extra hour is ${priceText.localExtraHour} and the first 15 minutes are free. The driver stays until the job is finished. There is no penalty for extending.`,
   },
   {
     q: 'How are your drivers verified?',

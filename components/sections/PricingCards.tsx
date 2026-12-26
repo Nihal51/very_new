@@ -5,6 +5,7 @@ import { CheckIcon } from '@/components/icons';
 import { cn } from '@/lib/cn';
 import { bookHref } from '@/lib/booking-text';
 import { extraRates, plans } from '@/lib/content';
+import { priceText } from '@/lib/settings';
 
 /**
  * Pricing cards.
@@ -96,7 +97,7 @@ export function PricingCards({ compact = false, noArrivalPromise = false, city }
 
       <p className="text-fg-subtle mt-5 text-sm">
         Rates are for the driver only — you provide the vehicle and fuel. Prices are agreed at
-        booking, with no hidden charges; extra hours are charged by the hour. Cash, UPI and bank transfer accepted.
+        booking, with no hidden charges; each extra hour in the city is {priceText.localExtraHour}. Cash, UPI and bank transfer accepted.
       </p>
     </div>
   );

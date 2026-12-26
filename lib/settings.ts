@@ -60,6 +60,8 @@ export const priceText = {
   sameDayKm: `${p.outstationNear[0]?.upToKm ?? 0} km`,
   /** Each hour past the 24-hour blocks (and of driving beyond the day on a round trip). */
   outstationExtraHour: rupees(settings.outstation.extraHour),
+  /** Each hour a job in the city runs over its package. */
+  localExtraHour: rupees(p.localExtraHour),
   /** A long one-way drop (outstation.oneWay, 24 Nov 2026 v4): the drive's bands, a night on the road, his wait, the least in all. */
   oneWayFirst: rupees(settings.outstation.oneWay.first),
   oneWayFirstKm: `${settings.outstation.oneWay.firstKm} km`,
