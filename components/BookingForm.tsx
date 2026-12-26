@@ -685,16 +685,21 @@ export function BookingForm({
   );
 
   const screens: Record<Step, () => ReactNode> = {
-    what: () =>
-      TILES.map((x) => (
-        <Row
-          key={x}
-          title={t.tiles[x]![0]}
-          value={t.tiles[x]![1]}
-          on={tile === x}
-          onClick={() => answer(x === 'outside' ? { pkg: 'outstation', days: '' } : x === 'oneway' ? { pkg: 'one-way-drop', days: '' } : x === 'monthly' ? { pkg: 'monthly-basic', ask: '1' } : { pkg: x })}
-        />
-      )),
+    what: () => (
+      <>
+        {TILES.map((x) => (
+          <Row
+            key={x}
+            title={t.tiles[x]![0]}
+            sub={t.tiles[x]![2]}
+            value={t.tiles[x]![1]}
+            on={tile === x}
+            onClick={() => answer(x === 'outside' ? { pkg: 'outstation', days: '' } : x === 'oneway' ? { pkg: 'one-way-drop', days: '' } : x === 'monthly' ? { pkg: 'monthly-basic', ask: '1' } : { pkg: x })}
+          />
+        ))}
+        <p className="text-fg-muted text-[0.9375rem] leading-snug">{t.hoursNote}</p>
+      </>
+    ),
 
     dest: () => (
       <>

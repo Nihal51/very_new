@@ -10,8 +10,9 @@ import { bookAheadTowns, OTHER_PLACE } from './local-seo';
 import { priceText, rupees, settings } from './settings';
 import type { Lang } from './when';
 
-const { basic, premium, threeHours, oneHour, fullDay, twelveHours, nightExtra, mealAllowance, outstation } = priceText;
+const { basic, premium, threeHours, oneHour, fullDay, twelveHours, nightExtra, mealAllowance, outstation, localExtraHour } = priceText;
 const m = settings.monthly;
+const dropFrom = rupees(settings.prices.outstationNear[0]?.from ?? settings.outstation.oneWay.minimum);
 const monthlyFrom = rupees(m.basic.from);
 const joiningFrom = rupees((m.basic.from * m.joiningFeePercent) / 100);
 
@@ -19,18 +20,20 @@ const en = {
   /** The booking page's h1: a small line; the question under it is the big one. */
   heading: 'Book a driver for your car',
   tripTitle: 'How long do you need a driver?',
-  /** The choices, by package. */
+  /** Under the choices. */
+  hoursNote: `The hours are inside the city. Each extra hour is ${localExtraHour}. Fuel, toll and parking are yours.`,
+  /** The choices, by package: name, price, what to know. */
   tiles: {
     '1-hour-300': ['1 hour', oneHour],
     '3-hours-600': ['3 hours', threeHours],
     'local-full-day': ['8 hours', fullDay],
     'local-12-hours': ['12 hours', twelveHours],
-    outside: ['Outstation trip', `${outstation} a day`],
-    oneway: ['One-way drop', 'by distance'],
-    monthly: ['Monthly driver', `from ${monthlyFrom}`],
+    outside: ['Outstation trip', `${outstation} a day`, 'Driver’s food is extra'],
+    oneway: ['One-way drop', `from ${dropFrom}`, 'Driver’s ticket home is extra'],
+    monthly: ['Monthly driver', `from ${monthlyFrom}`, `${m.hoursPerDay} hours a day, ${m.daysOffPerMonth} days off`],
     'medical-emergency': ['Hospital', 'price on the call'],
     'wedding-event': ['Wedding or event', 'price on the call'],
-  } as Record<string, [string, string]>,
+  } as Record<string, [string, string, string?]>,
   roundTrip: 'Go and come back',
   oneWay: 'One way only',
   where: 'Where do you want to go?',
@@ -125,14 +128,15 @@ const en = {
 const hi: typeof en = {
   heading: 'अपनी कार के लिए ड्राइवर बुक करें',
   tripTitle: 'ड्राइवर कितनी देर चाहिए?',
+  hoursNote: `ये घंटे शहर के अंदर के हैं। हर एक्स्ट्रा घंटे के ${localExtraHour}। पेट्रोल, टोल और पार्किंग आपकी।`,
   tiles: {
     '1-hour-300': ['1 घंटा', oneHour],
     '3-hours-600': ['3 घंटे', threeHours],
     'local-full-day': ['8 घंटे', fullDay],
     'local-12-hours': ['12 घंटे', twelveHours],
-    outside: ['आउटस्टेशन ट्रिप', `${outstation} रोज़`],
-    oneway: ['वन-वे ड्रॉप', 'दूरी के हिसाब से'],
-    monthly: ['महीने का ड्राइवर', `${monthlyFrom} से`],
+    outside: ['आउटस्टेशन ट्रिप', `${outstation} रोज़`, 'ड्राइवर का खाना अलग'],
+    oneway: ['वन-वे ड्रॉप', `${dropFrom} से`, 'ड्राइवर के लौटने का टिकट अलग'],
+    monthly: ['महीने का ड्राइवर', `${monthlyFrom} से`, `रोज़ ${m.hoursPerDay} घंटे, महीने में ${m.daysOffPerMonth} छुट्टी`],
     'medical-emergency': ['अस्पताल', 'कीमत कॉल पर'],
     'wedding-event': ['शादी या इवेंट', 'कीमत कॉल पर'],
   },

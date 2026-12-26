@@ -73,7 +73,7 @@ export function PageHero({
 }) {
   // On a phone the place gets its own line and colour: "Hire a driver / in Raipur, 24/7".
   const [, start = title, place = ''] = (book && (/^(.+?)( in .+)$/.exec(title) ?? /^(.+? में)( .+)$/.exec(title))) || [];
-  const short = Math.max(start.length, place.length) <= 18;
+  const short = start.length <= 15 && place.length <= 18;
   return (
     <div
       className={cn(
