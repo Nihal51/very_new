@@ -67,6 +67,10 @@ export default async function CityPage({ params }: Props) {
       q: `How do I find a driver near me in ${city.name}?`,
       a: `Call ${formatPhone(site.phone)} or fill in the form on this page. DriveBuddy sends the nearest police-verified driver to your address in ${city.name} — usually in about 30 minutes, at any hour. Areas we are booked in most: ${city.areas.slice(0, 6).join(', ')}.`,
     },
+    {
+      q: `Can I get a driver on hire in ${city.name}?`,
+      a: `Yes. You hire a driver for your own car in ${city.name} for 1, 3, 8 or 12 hours, for an outstation trip, or by the month. Prices start at ${priceText.oneHour} for 1 hour and ${priceText.fullDay} for 8 hours. You pay after the trip.`,
+    },
     ...cityFaqs,
     {
       q: `Can I get an urgent driver in ${city.name}?`,
